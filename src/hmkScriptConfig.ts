@@ -1,2 +1,100 @@
-aW1wb3J0IHR5cGUgeyBIbWtWaXN1YWxTeW1ib2wgfSBmcm9tICIuL0hta1Zpc3VhbE1ldGFwaG9yIjsKaW1wb3J0IHR5cGUgeyBIbWtFbW90aW9uQ2F0ZWdvcnkgfSBmcm9tICIuL2hta01vdGlvbkNvbmZpZyI7CgpleHBvcnQgaW50ZXJmYWNlIEhta1NjcmlwdEJlYXQgewogIGlkOiAiaG9vayIgfCAic2lnbjEiIHwgInNpZ24yIiB8ICJzaWduMyIgfCAicmVmcmFtZSI7CiAgc3RhcnRTZWM6IG51bWJlcjsKICBlbmRTZWM6IG51bWJlcjsKICB0aXRsZTogc3RyaW5nOwogIHN1YnRpdGxlOiBzdHJpbmc7CiAgdm9UZXh0OiBzdHJpbmc7CiAgZW1vdGlvbjogSG1rRW1vdGlvbkNhdGVnb3J5OwogIGludGVuc2l0eTogbnVtYmVyOwogIHNmeDogc3RyaW5nOwogIHZpc3VhbFN5bWJvbDogSG1rVmlzdWFsU3ltYm9sOwogIHZvaWNlRGlyZWN0aW9uPzogc3RyaW5nOwp9CgpleHBvcnQgY29uc3QgSE1LX0xPQ0tFRF9TQ1JJUFQ6IHsKICB0b3BpYzogc3RyaW5nOwogIGNoZWNrbGlzdEhlYWRlcj86IHN0cmluZzsKICByZXNjdWVyUXVlc3Rpb24/OiBzdHJpbmc7CiAgZHVyYXRpb25TZWM6IG51bWJlcjsKICB2b2ljZVBpcGVsaW5lOiBzdHJpbmc7CiAgd3JpdGluZ1N0eWxlOiBzdHJpbmc7CiAgYmVhdHM6IEhta1NjcmlwdEJlYXRbXTsKfSA9IHsKICB0b3BpYzogIti02LHZiNi5INmF2LPbjNixINii2YXZiNiy2LTbjCDYr9ix2YXYp9mGINmF2LHYp9is2Lkg2KrYrdiqINiz2YjZvtix2YjbjNqY2YYg2LLZhtiv2Ycg2Ygg2K3YttmI2LHbjCDZgtio2YQg2KfYsiDZvtix2YjYp9mG2Ycg2YbYuNin2YUg2LHZiNin2YbYtNmG2KfYs9uMIiwKICBjaGVja2xpc3RIZWFkZXI6ICLZhdix2KfYrdmEINmF2LPbjNixINii2YXZiNiy2LTbjDoiLAogIHJlc2N1ZXJRdWVzdGlvbjogItqG2qkg2YTbjNiz2Kog2LTYsdmI2Lkg2LPZiNm+2LHZiNuM2pjZhiDYstmG2K/ZhyDZiCDYrdi22YjYsduMINix2Kcg2YXbjCDYrtmI2KfZh9uM2J8g2qnYp9mF2YbYqiDaqdmGINiz2YjZvtix2YjbjNqY2YYiLAogIGR1cmF0aW9uU2VjOiA0MiwKICB2b2ljZVBpcGVsaW5lOiAiZ2VtaW5pLXR0cy1mZW5yaXItc3RhYmxlLW5vLXJ2YyIsCiAgd3JpdGluZ1N0eWxlOiAicmF2YW5saWFtLXNwZWNpYWxpc3QtZGF0YS1maXJzdCIsCiAgYmVhdHM6IFsKICAgIHsKICAgICAgaWQ6ICJob29rIiwKICAgICAgc3RhcnRTZWM6IDAsCiAgICAgIGVuZFNlYzogNiwKICAgICAgdGl0bGU6ICLYtdmB2LEg2YXYsdin2KzYuSDZiNin2YLYuduMINmC2KjZhCDYp9iyINm+2LHZiNin2YbZh9ifIiwKICAgICAgc3VidGl0bGU6ICLYqNin2YjYsSDYsdin24zYrCDYr9in2YbYtNis2YjbjNin2YYg2KfYsdi02K8g2LHZiNin2YbYtNmG2KfYs9uMIiwKICAgICAgdm9UZXh0OiAi2K7bjNmE24wg2KfYsiDYr9in2YbYtNis2YjZh9inINmIINmB2KfYsdi6INin2YTYqtit2LXbjNmEINmH2KfbjCDYp9ix2LTYryDYsdmI2KfZhti02YbYp9iz24zYjCDYqtinINqv2LHZgdiq2YYg2b7YsdmI2KfZhtmHINmG2LjYp9mF2Iwg2K/Ys9iqINio2Ycg2YfbjNqGINis2YTYs9mHINmI2KfZgti524wg2YbZhduMINiy2YbZhiDahtmI2YYg2YHaqdixINmF24wg2qnZhtmGINmH24zahiDZhdiz24zYsSDYotmF2YjYsti024wg2YLYp9mG2YjZhtuMINmI2KzZiNivINmG2K/Yp9ix2YcuIiwKICAgICAgZW1vdGlvbjogImNhbG0iLAogICAgICBpbnRlbnNpdHk6IDAuODIsCiAgICAgIHNmeDogImltcGFjdCIsCiAgICAgIHZpc3VhbFN5bWJvbDogInNwYXJrIiwKICAgICAgdm9pY2VEaXJlY3Rpb246ICJzdGVhZHkgbWlkLXJlZ2lzdGVyIGFkdWx0IG1hbGUgVGVocmFuIHZvaWNlLCBhdXRob3JpdGF0aXZlLCBjYWxtIGFuZCBjbGVhciIsCiAgICB9LAogICAgewogICAgICBpZDogInNpZ24xIiwKICAgICAgc3RhcnRTZWM6IDYsCiAgICAgIGVuZFNlYzogMTUsCiAgICAgIHRpdGxlOiAi2qnYp9ixINmF2LPYqtmC2YQg2KjYpyDZhdiz24zYsSDYotmF2YjYsti024wg2YHYsdmCINiv2KfYsdivIiwKICAgICAgc3VidGl0bGU6ICLYqtit2Kog2LPZiNm+2LHZiNuM2pjZhiDYstmG2K/ZhyDZiCDYrdi22YjYsduMIiwKICAgICAgdm9UZXh0OiAi2K/YsSDYrdin2YTbjCDaqdmHINmF2LPbjNixINqp2KfYsSDZhdiz2KrZgtmEINio2K/ZiNmGINm+2LHZiNin2YbZhyDYqNinINmF2LPbjNixINii2YXZiNiy2LTbjCDaqdin2YXZhNinINmB2LHZgiDYr9in2LHZhy4g2YjZgtiq24wg2KrYrdiqINiz2YjZvtix2YjbjNqY2YYg2LLZhtiv2Ycg2Ygg2K3YttmI2LHbjCDZiCDYqNinINmH2YXYp9mH2Ybar9uMINuM2qkg2KfYs9iq2KfYryDZiNin2LHYryDYudmF2YQg2YXbjCDYtNuM2Iwg2K/ZgtuM2YLYpyDZhduMINio24zZhtuMINiq2YjbjCDYp9iq2KfZgiDYr9ix2YXYp9mGINqG2Ycg2KfYqtmB2KfZgtuMINmF24wg2KfZgdiq2YcuIiwKICAgICAgZW1vdGlvbjogImluc2lnaHQiLAogICAgICBpbnRlbnNpdHk6IDAuODQsCiAgICAgIHNmeDogIndob29zaCIsCiAgICAgIHZpc3VhbFN5bWJvbDogInNoaWVsZCIsCiAgICAgIHZvaWNlRGlyZWN0aW9uOiAic3RlYWR5IG1pZC1yZWdpc3RlciBhZHVsdCBtYWxlIFRlaHJhbiB2b2ljZSwgYXV0aG9yaXRhdGl2ZSwgY2FsbSBhbmQgY2xlYXIiLAogICAgfSwKICAgIHsKICAgICAgaWQ6ICJzaWduMiIsCiAgICAgIHN0YXJ0U2VjOiAxNSwKICAgICAgZW5kU2VjOiAyNSwKICAgICAgdGl0bGU6ICLYqtmB2KfZiNiqINii2YXYp9iv2q/bjCDZiNin2YLYuduMINiv2LEg2KfYqtin2YIg2K/YsdmF2KfZhiIsCiAgICAgIHN1YnRpdGxlOiAi2qnYqtin2Kgg2K/YsSDY
-qNix2KfYqNixINiz2YjZvtix2YjbjNqY2YYg2LLZhtiv2YciLAogICAgICB2b1RleHQ6ICLYqtmB2KfZiNiq2LQg2KrZiNuMINi52YXZhCDZiNin2LbYrdmHOiDYrtmI2YbYr9mGINqp2KrYp9ioINmB2YLYtyDYqtim2YjYsduMINmF24wg2LPYp9iy2YfYjCDYr9uM2K/ZhiDZgduM2YTZhSDZgdmC2Lcg2LLYp9mI24zZhyDYqNuM2LHZiNmG24wg2YXbjCDYr9mH2Jsg2KfZhdinINiz2YjZvtix2YjbjNqY2YYg2LLZhtiv2YfYjCDZiNin2qnZhti0INmI2KfZgti524wg2KrZiCDYsdmIINis2YTZiNuMINin2LPYqtin2K8g2KfYtdmE2KfYrSDZhduMINqp2YbZhy4iLAogICAgICBlbW90aW9uOiAiaW5zaWdodCIsCiAgICAgIGludGVuc2l0eTogMC44OCwKICAgICAgc2Z4OiAidGljayIsCiAgICAgIHZpc3VhbFN5bWJvbDogImNvbXBhc3MiLAogICAgICB2b2ljZURpcmVjdGlvbjogInN0ZWFkeSBtaWQtcmVnaXN0ZXIgYWR1bHQgbWFsZSBUZWhyYW4gdm9pY2UsIGF1dGhvcml0YXRpdmUsIGNhbG0gYW5kIGNsZWFyIiwKICAgIH0sCiAgICB7CiAgICAgIGlkOiAic2lnbjMiLAogICAgICBzdGFydFNlYzogMjUsCiAgICAgIGVuZFNlYzogMzQsCiAgICAgIHRpdGxlOiAi2YXYs9uM2LEg2YjYsdmI2K8g2K3YsdmB2YfigIzYp9uMINmC2KjZhCDYp9iyINm+2LHZiNin2YbZhyIsCiAgICAgIHN1YnRpdGxlOiAi2KfYsdi02K8g4oaSINmH2YXYp9mH2Ybar9uMINin2LPYqtin2K8g4oaSINiz2YjZvtix2YjbjNqY2YYg2LLZhtiv2YciLAogICAgICB2b1RleHQ6ICLZhNin2LLZhSDZhtuM2LPYqiDYqtinINix2YjYsiDYr9ix24zYp9mB2Kog2b7YsdmI2KfZhtmHINmB2YLYtyDYqtmF2KfYtNin2q/YsSDYqNin2LTbjC4g2KjYpyDZh9mF2KfZh9mG2q/bjCDYqNinINin2LPYqtin2K8g2Ygg2YLYsdin2LEg2q/YsdmB2KrZhiDYqtmI24wg2YXYs9uM2LEg2KLZhdmI2LLYtNuMINiz2YjZvtix2YjbjNqY2YbYjCDYp9i52KrZhdin2K8g2KjZhyDZhtmB2LMg2KjYp9mE24zZhtuM2Kog2LPYsduM2Lkg2KrYsSDYtNqp2YQg2YXbjCDar9uM2LHZhy4iLAogICAgICBlbW90aW9uOiAiY2FsbSIsCiAgICAgIGludGVuc2l0eTogMC44NSwKICAgICAgc2Z4OiAiaW1wYWN0IiwKICAgICAgdmlzdWFsU3ltYm9sOiAidW5sb2NrZWRfZ2F0ZSIsCiAgICAgIHZvaWNlRGlyZWN0aW9uOiAic3RlYWR5IG1pZC1yZWdpc3RlciBhZHVsdCBtYWxlIFRlaHJhbiB2b2ljZSwgYXV0aG9yaXRhdGl2ZSwgY2FsbSBhbmQgY2xlYXIiLAogICAgfSwKICAgIHsKICAgICAgaWQ6ICJyZWZyYW1lIiwKICAgICAgc3RhcnRTZWM6IDM0LAogICAgICBlbmRTZWM6IDQyLAogICAgICB0aXRsZTogItqG2qkg2YTbjNiz2Kog2LTYsdmI2Lkg2LPZiNm+2LHZiNuM2pjZhiIsCiAgICAgIHN1YnRpdGxlOiAi2KrZiCDaqdin2YXZhtiqINio2YbZiNuM2LMg2LPZiNm+2LHZiNuM2pjZhiIsCiAgICAgIHZvVGV4dDogItin2q/YsSDZhduMINiu2YjYp9uMINqG2qkg2YTbjNiz2Kog2LTYsdmI2Lkg2YXYs9uM2LEg2KLZhdmI2LLYtNuMINiq2K3YqiDYs9mI2b7YsdmI24zamNmGINiy2YbYr9mHINmIINit2LbZiNix24wg2LHZiCDYr9in2LTYqtmHINio2KfYtNuM2Iwg2qnZhNmF2Ycg2LPZiNm+2LHZiNuM2pjZhiDYsdmIINqp2KfZhdmG2Kog2qnZhiDYqtinINio2LHYp9iqINin2LHYs9in2YQg2qnZhtmFLiIsCiAgICAgIGVtb3Rpb246ICJpbnNpZ2h0IiwKICAgICAgaW50ZW5zaXR5OiAwLjkwLAogICAgICBzZng6ICJjaGltZSIsCiAgICAgIHZpc3VhbFN5bWJvbDogInVubG9ja2VkX2dhdGUiLAogICAgICB2b2ljZURpcmVjdGlvbjogInN0ZWFkeSBtaWQtcmVnaXN0ZXIgYWR1bHQgbWFsZSBUZWhyYW4gdm9pY2UsIGF1dGhvcml0YXRpdmUsIGNhbG0gYW5kIGNsZWFyIiwKICAgIH0sCiAgXSwKfTsK
+import type { HmkVisualSymbol } from "./HmkVisualMetaphor";
+import type { HmkEmotionCategory } from "./hmkMotionConfig";
+
+export interface HmkScriptBeat {
+  id: "hook" | "sign1" | "sign2" | "sign3" | "reframe";
+  startSec: number;
+  endSec: number;
+  title: string;
+  subtitle: string;
+  voText: string;
+  emotion: HmkEmotionCategory;
+  intensity: number;
+  sfx: string;
+  visualSymbol: HmkVisualSymbol;
+  voiceDirection?: string;
+}
+
+export const HMK_LOCKED_SCRIPT: {
+  topic: string;
+  checklistHeader?: string;
+  rescuerQuestion?: string;
+  durationSec: number;
+  voicePipeline: string;
+  writingStyle: string;
+  beats: HmkScriptBeat[];
+} = {
+  topic: "شروع مسیر آموزشی درمان مراجع تحت سوپرویژن زنده و حضوری قبل از پروانه نظام روانشناسی",
+  checklistHeader: "مراحل مسیر آموزشی:",
+  rescuerQuestion: "چک لیست شروع سوپرویژن زنده و حضوری را می خواهی؟ کامنت کن سوپرویژن",
+  durationSec: 42,
+  voicePipeline: "gemini-tts-fenrir-stable-no-rvc",
+  writingStyle: "ravanliam-specialist-data-first",
+  beats: [
+    {
+      id: "hook",
+      startSec: 0,
+      endSec: 6,
+      title: "صفر مراجع واقعی قبل از پروانه؟",
+      subtitle: "باور رایج دانشجویان ارشد روانشناسی",
+      voText: "خیلی از دانشجوها و فارغ التحصیل های ارشد روانشناسی، تا گرفتن پروانه نظام، دست به هیچ جلسه واقعی نمی زنن چون فکر می کنن هیچ مسیر آموزشی قانونی وجود نداره.",
+      emotion: "calm",
+      intensity: 0.82,
+      sfx: "impact",
+      visualSymbol: "spark",
+      voiceDirection: "steady mid-register adult male Tehran voice, authoritative, calm and clear",
+    },
+    {
+      id: "sign1",
+      startSec: 6,
+      endSec: 15,
+      title: "کار مستقل با مسیر آموزشی فرق دارد",
+      subtitle: "تحت سوپرویژن زنده و حضوری",
+      voText: "در حالی که مسیر کار مستقل بدون پروانه با مسیر آموزشی کاملا فرق داره. وقتی تحت سوپرویژن زنده و حضوری و با هماهنگی یک استاد وارد عمل می شی، دقیقا می بینی توی اتاق درمان چه اتفاقی می افته.",
+      emotion: "insight",
+      intensity: 0.84,
+      sfx: "whoosh",
+      visualSymbol: "shield",
+      voiceDirection: "steady mid-register adult male Tehran voice, authoritative, calm and clear",
+    },
+    {
+      id: "sign2",
+      startSec: 15,
+      endSec: 25,
+      title: "تفاوت آمادگی واقعی در اتاق درمان",
+      subtitle: "کتاب در برابر سوپرویژن زنده",
+      voText: "تفاوتش توی عمل واضحه: خوندن کتاب فقط تئوری می سازه، دیدن فیلم فقط زاویه بیرونی می ده؛ اما سوپرویژن زنده، واکنش واقعی تو رو جلوی استاد اصلاح می کنه.",
+      emotion: "insight",
+      intensity: 0.88,
+      sfx: "tick",
+      visualSymbol: "compass",
+      voiceDirection: "steady mid-register adult male Tehran voice, authoritative, calm and clear",
+    },
+    {
+      id: "sign3",
+      startSec: 25,
+      endSec: 34,
+      title: "مسیر ورود حرفه‌ای قبل از پروانه",
+      subtitle: "ارشد → هماهنگی استاد → سوپرویژن زنده",
+      voText: "لازم نیست تا روز دریافت پروانه فقط تماشاگر باشی. با هماهنگی با استاد و قرار گرفتن توی مسیر آموزشی سوپرویژن، اعتماد به نفس بالینیت سریع تر شکل می گیره.",
+      emotion: "calm",
+      intensity: 0.85,
+      sfx: "impact",
+      visualSymbol: "unlocked_gate",
+      voiceDirection: "steady mid-register adult male Tehran voice, authoritative, calm and clear",
+    },
+    {
+      id: "reframe",
+      startSec: 34,
+      endSec: 42,
+      title: "چک لیست شروع سوپرویژن",
+      subtitle: "تو کامنت بنویس سوپرویژن",
+      voText: "اگر می خوای چک لیست شروع مسیر آموزشی تحت سوپرویژن زنده و حضوری رو داشته باشی، کلمه سوپرویژن رو کامنت کن تا برات ارسال کنم.",
+      emotion: "insight",
+      intensity: 0.90,
+      sfx: "chime",
+      visualSymbol: "unlocked_gate",
+      voiceDirection: "steady mid-register adult male Tehran voice, authoritative, calm and clear",
+    },
+  ],
+};
