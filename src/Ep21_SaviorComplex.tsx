@@ -19,6 +19,7 @@ import { HMK_V2_FONT, HMK_V2_FONT_CSS, HmkBrandBadgeV2 } from "./HmkKineticTypeV
 import { CameraCut, HmkSceneStageV2, NARRATIVE_CAMERA } from "./HmkSceneStageV2";
 import { HmkTherapeuticRescuer } from "./HmkTherapeuticRescuer";
 import { HmkVisualMetaphor } from "./HmkVisualMetaphor";
+import { LiamDataVisuals, type LiamPopupConfig } from "./LiamDataVisuals";
 import envData from "./ep21_savior_env.json";
 
 export const EP21_FPS = 30;
@@ -343,6 +344,47 @@ const ThemeMinimalChecklist: React.FC<{
   );
 };
 
+const buildPopupForBeat = (beat: HmkScriptBeat): LiamPopupConfig => {
+  if (beat.popup) return beat.popup;
+  switch (beat.id) {
+    case "hook":
+      return { kind: "kpi", kpiValue: 0, kpiSuffix: "", kpiCaption: beat.subtitle };
+    case "sign1":
+      return {
+        kind: "split",
+        leftTitle: "الگوی رایج",
+        leftPoints: ["پاسخ شتاب زده", "تشدید اضطراب"],
+        rightTitle: "تنظیم بالینی",
+        rightPoints: [beat.subtitle],
+      };
+    case "sign2":
+      return {
+        kind: "bar",
+        data: [
+          { label: "مطالعه تئوری", value: 25, suffix: "%", highlight: false },
+          { label: "تماشای ویدیو", value: 55, suffix: "%", highlight: false },
+          { label: "تحلیل و تمرین", value: 90, suffix: "%", highlight: true },
+        ],
+      };
+    case "sign3":
+      return {
+        kind: "line",
+        data: [
+          { label: "شروع", value: 30, suffix: "%" },
+          { label: "تنظیم", value: 65, suffix: "%" },
+          { label: "تثبیت", value: 92, suffix: "%" },
+        ],
+      };
+    case "reframe":
+    default:
+      return {
+        kind: "cta",
+        ctaButtonLabel: "سیو + کامنت",
+        ctaSubtext: "بدون لینک خام در کپشن",
+      };
+  }
+};
+
 const ThemeSpotlightCard: React.FC<{
   frame: number;
   fps: number;
@@ -350,66 +392,38 @@ const ThemeSpotlightCard: React.FC<{
 }> = ({ frame, fps, beats }) => {
   const sec = frame / EP21_FPS;
   const beat = getBeatAtSec(beats, sec);
-  if (beat.id === "reframe") return null;
-
   const enterFrame = Math.max(0, f(beat.startSec) - LEAD_FRAMES);
   const exitFrame = Math.max(enterFrame + 10, f(beat.endSec) - 2);
-  const enter = spring({
-    frame: Math.max(0, frame - enterFrame),
-    fps,
-    config: { damping: 18, stiffness: 230 },
-  });
-  const fadeOut = interpolate(frame, [exitFrame - 6, exitFrame], [1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const opacity = Math.min(enter, fadeOut);
-  const accentRgb = hexToRgbString(HMK_THEME.cardAccent);
+  const isLast = beat.id === "reframe";
+  const fadeOut = isLast
+    ? 1
+    : interpolate(frame, [exitFrame - 6, exitFrame], [1, 0], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      });
+  const popup = buildPopupForBeat(beat);
 
   return (
     <div
       style={{
         position: "absolute",
-        left: 110,
-        top: 1095,
-        width: 860,
-        padding: "24px 30px",
-        borderRadius: 22,
-        background: `rgba(7, 18, 16, 0.86)`,
-        border: `1.5px solid rgba(${accentRgb}, 0.55)`,
-        boxShadow: `0 18px 46px rgba(0, 0, 0, 0.45), 0 0 28px rgba(${accentRgb}, 0.16)`,
-        backdropFilter: "blur(14px)",
-        opacity,
-        transform: `translateY(${interpolate(enter, [0, 1], [18, 0])}px)`,
-        direction: "rtl",
-        textAlign: "right",
+        left: 96,
+        right: 96,
+        top: 905,
+        display: "flex",
+        justifyContent: "center",
+        opacity: fadeOut,
         fontFamily: HMK_V2_FONT,
         pointerEvents: "none",
         zIndex: 30,
       }}
     >
-      {beat.title && (
-        <div
-          style={{
-            fontSize: 24,
-            fontWeight: 800,
-            color: HMK_THEME.cardAccent,
-            marginBottom: 6,
-          }}
-        >
-          {beat.title}
-        </div>
-      )}
-      <div
-        style={{
-          fontSize: 38,
-          fontWeight: 900,
-          color: "#F8FAFC",
-          lineHeight: 1.38,
-        }}
-      >
-        {beat.subtitle}
-      </div>
+      <LiamDataVisuals
+        {...popup}
+        title={popup.title ?? beat.title}
+        subtitle={popup.subtitle ?? beat.subtitle}
+        startFrame={enterFrame}
+      />
     </div>
   );
 };
@@ -501,9 +515,9 @@ export const Ep21_SaviorComplex: React.FC<Ep21Props> = ({ alignedData }) => {
   };
   const sign1Weight = smoothWin(sign1StartF, sign1EndF, 10);
   const sign2Weight = smoothWin(sign2StartF, sign2EndF, 10);
-  const beatShiftX = (-76 * sign1Weight + 88 * sign2Weight) * (1 - loopBlend);
-  const beatShiftY = (-18 * sign1Weight - 34 * sign2Weight) * (1 - loopBlend);
-  const beatScaleBoost = 1 + (0.06 * sign1Weight + 0.13 * sign2Weight) * (1 - loopBlend);
+  const beatShiftX = (-24 * sign1Weight + 24 * sign2Weight) * (1 - loopBlend);
+  const beatShiftY = (-10 * sign1Weight - 14 * sign2Weight) * (1 - loopBlend);
+  const beatScaleBoost = 1 + (0.03 * sign1Weight + 0.05 * sign2Weight) * (1 - loopBlend);
   const tensionTintOp = Number(((0.22 * sign2Weight) * (1 - loopBlend)).toFixed(3));
   const amberShiftOp = Number(((0.18 * sign1Weight) * (1 - loopBlend)).toFixed(3));
 
@@ -550,10 +564,14 @@ export const Ep21_SaviorComplex: React.FC<Ep21Props> = ({ alignedData }) => {
         <div
           style={{
             position: "absolute",
-            left: HMK_THEME.ch.x,
-            top: HMK_THEME.ch.y,
+            left: 0,
+            right: 0,
+            top: HMK_THEME.ch.y - 30,
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
             transform: `translate3d(${beatShiftX.toFixed(1)}px, ${beatShiftY.toFixed(1)}px, 0) scale(${(HMK_THEME.charScale * hookPulse * beatScaleBoost).toFixed(4)})`,
-            transformOrigin: "top left",
+            transformOrigin: "center center",
             pointerEvents: "none",
           }}
         >
@@ -592,12 +610,14 @@ export const Ep21_SaviorComplex: React.FC<Ep21Props> = ({ alignedData }) => {
         />
         <ThemeSpotlightCard frame={frame} fps={fps} beats={beats} />
 
-        <HmkTherapeuticRescuer
-          startFrame={Math.max(0, rescuerStart - LEAD_FRAMES)}
-          endFrame={rescuerEnd}
-          top={1075}
-          question={HMK_LOCKED_SCRIPT.rescuerQuestion ?? reframeBeat.subtitle}
-        />
+        {false && (
+          <HmkTherapeuticRescuer
+            startFrame={Math.max(0, rescuerStart - LEAD_FRAMES)}
+            endFrame={rescuerEnd}
+            top={1075}
+            question={HMK_LOCKED_SCRIPT.rescuerQuestion ?? reframeBeat.subtitle}
+          />
+        )}
 
         <HmkCaptionTrack cues={captionCues} audioEnvelope={liveEnvelope} />
 
