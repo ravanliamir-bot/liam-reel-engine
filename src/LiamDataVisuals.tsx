@@ -2,7 +2,7 @@ import React from "react";
 import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { HMK_THEME, hexToRgbString } from "./hmkThemeConfig";
 
-export type LiamChartKind = "bar" | "line" | "kpi" | "split";
+export type LiamChartKind = "bar" | "line" | "kpi" | "split" | "cta";
 
 export interface LiamDataPoint {
   label: string;
@@ -11,22 +11,36 @@ export interface LiamDataPoint {
   highlight?: boolean;
 }
 
-export interface LiamDataVisualProps {
+export interface LiamPopupConfig {
   kind: LiamChartKind;
-  title: string;
+  title?: string;
   subtitle?: string;
   sourceLabel?: string;
-  startFrame?: number;
   data?: LiamDataPoint[];
   kpiValue?: number;
   kpiPrefix?: string;
   kpiSuffix?: string;
   kpiDecimals?: number;
+  kpiCaption?: string;
   leftTitle?: string;
   leftPoints?: string[];
   rightTitle?: string;
   rightPoints?: string[];
+  ctaButtonLabel?: string;
+  ctaSubtext?: string;
 }
+
+export interface LiamDataVisualProps extends LiamPopupConfig {
+  title: string;
+  startFrame?: number;
+}
+
+const formatAnimatedNumber = (val: number, finalVal: number): string => {
+  if (Math.abs(finalVal - Math.round(finalVal)) > 0.01) {
+    return val.toFixed(1);
+  }
+  return String(Math.round(val));
+};
 
 export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
   kind,
@@ -37,12 +51,15 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
   data = [],
   kpiValue = 0,
   kpiPrefix = "",
-  kpiSuffix = "%",
+  kpiSuffix = "",
   kpiDecimals = 0,
-  leftTitle = "روش سنتی",
+  kpiCaption,
+  leftTitle = "مسیر مستقل",
   leftPoints = [],
-  rightTitle = "روش پیشنهادی",
+  rightTitle = "مسیر بالینی",
   rightPoints = [],
+  ctaButtonLabel = "سیو + کامنت",
+  ctaSubtext = "بدون لینک خام در کپشن",
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -51,43 +68,56 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
   const enter = spring({
     frame: localFrame,
     fps,
-    config: { damping: 18, stiffness: 110, mass: 0.9 },
+    config: { damping: 18, stiffness: 140, mass: 0.85 },
   });
-  const progress = interpolate(localFrame, [0, 32], [0, 1], {
+  const progress = interpolate(localFrame, [0, 30], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
-  const accent = HMK_THEME.cardAccent;
+  const isLight = Boolean(HMK_THEME.isLightTheme);
+  const accent = HMK_THEME.cardAccent || "#B0892F";
   const accentRgb = hexToRgbString(accent);
-  const bgRgb = hexToRgbString(HMK_THEME.charFill);
+  const ink = isLight ? "#0F1E3A" : "#F8FAFC";
+  const inkRgb = hexToRgbString(ink);
+  const muted = isLight ? "rgba(15, 30, 58, 0.72)" : "rgba(248, 250, 252, 0.74)";
+  const cardBg = isLight ? "rgba(255, 255, 255, 0.96)" : "rgba(11, 18, 32, 0.90)";
+  const shadow = isLight
+    ? `0 18px 46px rgba(15, 30, 58, 0.14), 0 0 24px rgba(${accentRgb}, 0.14)`
+    : `0 20px 56px rgba(0, 0, 0, 0.48), 0 0 28px rgba(${accentRgb}, 0.16)`;
+  const barTrack = isLight ? "rgba(15, 30, 58, 0.09)" : "rgba(255, 255, 255, 0.10)";
+  const accentHighlight = isLight ? "#B0892F" : HMK_THEME.heartColor || "#E2C16B";
+  const barSecondary = isLight ? "#3B5278" : `rgba(${accentRgb}, 0.58)`;
 
   const cardStyle: React.CSSProperties = {
     width: "100%",
-    maxWidth: 860,
-    background: `rgba(${bgRgb}, 0.92)`,
-    border: `1.5px solid rgba(${accentRgb}, 0.52)`,
+    maxWidth: 880,
+    background: cardBg,
+    border: `2px solid rgba(${accentRgb}, 0.62)`,
     borderRadius: 24,
-    padding: "30px 32px",
-    boxShadow: `0 20px 56px rgba(0, 0, 0, 0.48)`,
-    color: HMK_THEME.charStroke,
+    padding: "24px 30px",
+    boxShadow: shadow,
+    color: ink,
     direction: "rtl",
+    textAlign: "center",
     opacity: enter,
-    transform: `translateY(${(1 - enter) * 26}px) scale(${0.97 + enter * 0.03})`,
+    transform: `translateY(${(1 - enter) * 22}px) scale(${0.97 + enter * 0.03})`,
+    backdropFilter: "blur(10px)",
+    boxSizing: "border-box",
   };
 
   const maxVal = Math.max(1, ...data.map((d) => d.value));
 
   return (
     <div style={cardStyle}>
-      <div style={{ marginBottom: subtitle ? 8 : 22 }}>
+      <div style={{ marginBottom: subtitle ? 12 : 16 }}>
         <div
           style={{
-            fontSize: 34,
+            fontSize: 31,
             fontWeight: 800,
-            lineHeight: 1.35,
-            color: HMK_THEME.charStroke,
+            lineHeight: 1.32,
+            color: ink,
           }}
         >
           {title}
@@ -95,10 +125,11 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
         {subtitle && (
           <div
             style={{
-              fontSize: 22,
-              marginTop: 6,
-              color: `rgba(${hexToRgbString(HMK_THEME.charStroke)}, 0.72)`,
-              marginBottom: 20,
+              fontSize: 20,
+              fontWeight: 600,
+              marginTop: 5,
+              color: muted,
+              lineHeight: 1.4,
             }}
           >
             {subtitle}
@@ -113,48 +144,59 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            padding: "24px 12px",
-            borderTop: `1px solid rgba(${accentRgb}, 0.28)`,
-            borderBottom: `1px solid rgba(${accentRgb}, 0.28)`,
+            padding: "16px 12px 10px",
+            borderTop: `1px solid rgba(${accentRgb}, 0.25)`,
           }}
         >
           <div
             style={{
-              fontSize: 118,
+              fontSize: 108,
               fontWeight: 900,
               letterSpacing: "-0.02em",
-              color: HMK_THEME.heartColor,
+              color: accentHighlight,
               direction: "ltr",
-              lineHeight: 1.05,
+              lineHeight: 1.0,
             }}
           >
             {kpiPrefix}
             {(kpiValue * progress).toFixed(kpiDecimals)}
             {kpiSuffix}
           </div>
+          {kpiCaption && (
+            <div
+              style={{
+                fontSize: 22,
+                fontWeight: 700,
+                color: muted,
+                marginTop: 10,
+              }}
+            >
+              {kpiCaption}
+            </div>
+          )}
         </div>
       )}
 
       {kind === "bar" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14, textAlign: "right" }}>
           {data.map((item, idx) => {
             const pct = Math.max(3, (item.value / maxVal) * 100 * progress);
-            const barColor = item.highlight ? HMK_THEME.heartColor : `rgba(${accentRgb}, 0.58)`;
+            const barColor = item.highlight ? accentHighlight : barSecondary;
             return (
-              <div key={`${item.label}-${idx}`} style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 23, fontWeight: 700 }}>
-                  <span>{item.label}</span>
-                  <span style={{ color: item.highlight ? HMK_THEME.heartColor : HMK_THEME.charStroke, direction: "ltr" }}>
-                    {Math.round(item.value * progress)}
+              <div key={`${item.label}-${idx}`} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 21, fontWeight: 700 }}>
+                  <span style={{ color: ink }}>{item.label}</span>
+                  <span style={{ color: item.highlight ? accentHighlight : muted, direction: "ltr" }}>
+                    {formatAnimatedNumber(item.value * progress, item.value)}
                     {item.suffix ?? "%"}
                   </span>
                 </div>
                 <div
                   style={{
                     width: "100%",
-                    height: 22,
+                    height: 18,
                     borderRadius: 999,
-                    background: `rgba(${hexToRgbString(HMK_THEME.charStroke)}, 0.1)`,
+                    background: barTrack,
                     overflow: "hidden",
                   }}
                 >
@@ -175,16 +217,15 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
 
       {kind === "line" && data.length >= 2 && (() => {
         const w = 780;
-        const h = 260;
-        const padX = 28;
-        const padY = 26;
+        const h = 200;
+        const padX = 56;
+        const padY = 34;
         const pts = data.map((d, i) => {
           const x = padX + (i / (data.length - 1)) * (w - padX * 2);
           const y = h - padY - (d.value / maxVal) * (h - padY * 2);
           return { x, y, label: d.label, value: d.value, suffix: d.suffix ?? "" };
         });
         const poly = pts.map((p) => `${p.x},${p.y}`).join(" ");
-        const last = pts[pts.length - 1];
         const pathLen = 1200;
         const dashOffset = pathLen * (1 - progress);
 
@@ -200,8 +241,8 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
                     y1={gy}
                     x2={w - padX}
                     y2={gy}
-                    stroke={HMK_THEME.charStroke}
-                    strokeOpacity={0.14}
+                    stroke={ink}
+                    strokeOpacity={0.12}
                     strokeDasharray="6 8"
                     strokeWidth={1.5}
                   />
@@ -210,7 +251,7 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
               <polyline
                 points={poly}
                 fill="none"
-                stroke={HMK_THEME.heartColor}
+                stroke={accentHighlight}
                 strokeWidth={5.5}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -218,56 +259,54 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
                 strokeDashoffset={dashOffset}
               />
               {pts.map((p, i) => (
-                <g key={i} opacity={progress > i / pts.length ? 1 : 0}>
+                <g key={i} opacity={progress >= i / pts.length ? 1 : 0.25}>
                   <circle
                     cx={p.x}
                     cy={p.y}
-                    r={i === pts.length - 1 ? 10 : 6.5}
-                    fill={i === pts.length - 1 ? HMK_THEME.heartColor : HMK_THEME.charStroke}
+                    r={i === pts.length - 1 ? 10 : 7}
+                    fill={i === pts.length - 1 ? accentHighlight : ink}
                   />
                   <text
                     x={p.x}
-                    y={h - 2}
+                    y={h - 4}
                     textAnchor="middle"
-                    fill={HMK_THEME.charStroke}
-                    fillOpacity={0.78}
-                    fontSize={18}
+                    fill={muted}
+                    fontSize={19}
+                    fontWeight={700}
                   >
                     {p.label}
                   </text>
+                  <text
+                    x={p.x}
+                    y={Math.max(20, p.y - 16)}
+                    textAnchor="middle"
+                    fill={i === pts.length - 1 ? accentHighlight : ink}
+                    fontSize={22}
+                    fontWeight={800}
+                  >
+                    {p.value}
+                    {p.suffix}
+                  </text>
                 </g>
               ))}
-              {progress > 0.85 && (
-                <text
-                  x={last.x}
-                  y={Math.max(22, last.y - 18)}
-                  textAnchor="middle"
-                  fill={HMK_THEME.heartColor}
-                  fontSize={24}
-                  fontWeight={800}
-                >
-                  {last.value}
-                  {last.suffix}
-                </text>
-              )}
             </svg>
           </div>
         );
       })()}
 
       {kind === "split" && (
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, textAlign: "right" }}>
           <div
             style={{
-              background: `rgba(${hexToRgbString(HMK_THEME.charStroke)}, 0.05)`,
-              border: `1px solid rgba(${hexToRgbString(HMK_THEME.charStroke)}, 0.16)`,
+              background: `rgba(${inkRgb}, 0.055)`,
+              border: `1.5px solid rgba(${inkRgb}, 0.16)`,
               borderRadius: 16,
-              padding: "18px 20px",
+              padding: "16px 18px",
             }}
           >
-            <div style={{ fontSize: 24, fontWeight: 700, marginBottom: 12, opacity: 0.82 }}>{leftTitle}</div>
+            <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 10, color: muted }}>{leftTitle}</div>
             {leftPoints.map((pt, i) => (
-              <div key={i} style={{ fontSize: 20, marginBottom: 8, opacity: 0.78 }}>
+              <div key={i} style={{ fontSize: 19, fontWeight: 600, marginBottom: 6, color: ink, opacity: 0.85 }}>
                 • {pt}
               </div>
             ))}
@@ -275,16 +314,16 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
           <div
             style={{
               background: `rgba(${accentRgb}, 0.12)`,
-              border: `1.5px solid ${accent}`,
+              border: `2px solid ${accent}`,
               borderRadius: 16,
-              padding: "18px 20px",
+              padding: "16px 18px",
             }}
           >
-            <div style={{ fontSize: 24, fontWeight: 800, marginBottom: 12, color: HMK_THEME.heartColor }}>
+            <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 10, color: accentHighlight }}>
               {rightTitle}
             </div>
             {rightPoints.map((pt, i) => (
-              <div key={i} style={{ fontSize: 20, marginBottom: 8, fontWeight: 600 }}>
+              <div key={i} style={{ fontSize: 19, fontWeight: 700, marginBottom: 6, color: ink }}>
                 ✓ {pt}
               </div>
             ))}
@@ -292,14 +331,52 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
         </div>
       )}
 
+      {kind === "cta" && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            paddingTop: 12,
+            paddingBottom: 6,
+            gap: 14,
+          }}
+        >
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "18px 54px",
+              borderRadius: 18,
+              background: accent,
+              color: isLight ? "#FFFFFF" : "#0B1220",
+              fontSize: 34,
+              fontWeight: 900,
+              boxShadow: `0 12px 30px rgba(${accentRgb}, 0.35)`,
+            }}
+          >
+            {ctaButtonLabel}
+          </div>
+          {ctaSubtext && (
+            <div style={{ fontSize: 20, fontWeight: 600, color: muted }}>
+              {ctaSubtext}
+            </div>
+          )}
+        </div>
+      )}
+
       {sourceLabel && (
         <div
           style={{
-            marginTop: 18,
-            fontSize: 16,
-            opacity: 0.62,
+            marginTop: 14,
+            fontSize: 15,
+            fontWeight: 600,
+            opacity: 0.65,
             textAlign: "left",
             direction: "ltr",
+            color: muted,
           }}
         >
           Source: {sourceLabel}
