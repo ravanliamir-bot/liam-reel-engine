@@ -2,7 +2,7 @@ import React from "react";
 import { Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 
 export interface HmkBrandSignatureHookProps {
-  /** Brand handle displayed in bold geometric lockup (default: HAMIDHMK.IR) */
+  /** Brand handle displayed in bold geometric lockup (default: RAVANLIAM.IR) */
   brandText?: string;
   /** Gold accent prefix length (default: 5 -> "HAMID" in gold, "HMK.IR" in mist) */
   accentChars?: number;
@@ -17,7 +17,7 @@ export interface HmkBrandSignatureHookProps {
 const TICKS = Array.from({ length: 60 }, (_, i) => i);
 
 export const HmkBrandSignatureHook: React.FC<HmkBrandSignatureHookProps> = ({
-  brandText = "HAMIDHMK.IR",
+  brandText = "RAVANLIAM.IR",
   accentChars = 5,
   hookFrames = 0,
   outroFrames = 30,
