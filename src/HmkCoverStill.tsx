@@ -67,8 +67,8 @@ const BrandPill: React.FC<{ accentRgb: string }> = ({ accentRgb }) => (
           boxShadow: `0 0 12px ${HMK_THEME.cardAccent}`,
         }}
       />
-      <span style={{ color: HMK_THEME.cardAccent }}>HAMID</span>
-      <span style={{ color: "#F8FAFC" }}>HMK.IR</span>
+      <span style={{ color: HMK_THEME.cardAccent }}>RAVAN</span>
+      <span style={{ color: "#F8FAFC" }}>LIAM.IR</span>
     </div>
   </div>
 );
