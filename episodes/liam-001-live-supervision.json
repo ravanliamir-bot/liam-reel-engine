@@ -1,0 +1,136 @@
+{
+  "id": "liam-001-live-supervision",
+  "brand": "ravanliam.ir",
+  "target_instagram_account": "ravanliam.ir",
+  "topic": "شروع مسیر آموزشی درمان مراجع تحت سوپرویژن زنده و حضوری قبل از پروانه نظام روانشناسی",
+  "duration_sec": 45,
+  "visual_identity": {
+    "palette": "academic-navy-warm-brass",
+    "bgColor": "#0B1220",
+    "glowColor": "#C8A24A",
+    "charFill": "#162238",
+    "charStroke": "#F3EFE6",
+    "heartColor": "#E2C16B",
+    "cardAccent": "#C8A24A",
+    "character_model": "C",
+    "visual_priority": "data-first"
+  },
+  "voiceover": {
+    "tts_voice": "Fenrir",
+    "rvc_model": "none",
+    "audio_mode": "3layer-native-fenrir-sfx-bgm",
+    "diacritics_allowed": false
+  },
+  "compliance": {
+    "independent_unlicensed_practice_claim": false,
+    "frame": "educational_path_under_live_in_person_supervision"
+  },
+  "cta": {
+    "type": "comment_keyword",
+    "keyword": "سوپرویژن",
+    "links_in_caption": false
+  },
+  "scenes": [
+    {
+      "id": "scene-01-hook",
+      "start_sec": 0,
+      "end_sec": 6,
+      "visual_component": "LiamDataVisuals",
+      "visual_props": {
+        "kind": "kpi",
+        "title": "باور رایج بین دانشجویان ارشد روانشناسی",
+        "subtitle": "مراجع واقعی قبل از گرفتن پروانه",
+        "kpiValue": 0,
+        "kpiSuffix": "",
+        "sourceLabel": "نمایش مفهومی مسیر آموزشی بالینی"
+      },
+      "narration": "خیلی از دانشجوها و فارغ‌التحصیل‌های ارشد روانشناسی، تا گرفتن پروانه نظام، دست به هیچ جلسه واقعی نمی‌زنن؛ چون فکر می‌کنن هیچ مسیر آموزشی قانونی وجود نداره."
+    },
+    {
+      "id": "scene-02-split",
+      "start_sec": 6,
+      "end_sec": 17,
+      "visual_component": "LiamDataVisuals",
+      "visual_props": {
+        "kind": "split",
+        "title": "تفاوت دو مسیر قبل از دریافت پروانه",
+        "leftTitle": "مسیر متوقف‌کننده",
+        "leftPoints": [
+          "فقط تئوری و جزوه",
+          "انتظار طولانی بدون تجربه",
+          "استرس اولین جلسه"
+        ],
+        "rightTitle": "مسیر آموزشی استاندارد",
+        "rightPoints": [
+          "سوپرویژن زنده و حضوری",
+          "هماهنگی مستقیم با استاد",
+          "بازخورد لحظه‌ای در اتاق درمان"
+        ]
+      },
+      "narration": "در حالی که مسیر کار مستقل بدون پروانه با مسیر آموزشی کاملاً فرق داره. وقتی تحت سوپرویژن زنده و حضوری و با هماهنگی یک استاد وارد عمل می‌شی، دقیقاً می‌بینی توی اتاق درمان چه اتفاقی می‌افته."
+    },
+    {
+      "id": "scene-03-bar",
+      "start_sec": 17,
+      "end_sec": 32,
+      "visual_component": "LiamDataVisuals",
+      "visual_props": {
+        "kind": "bar",
+        "title": "میزان آمادگی برای اولین جلسه بالینی",
+        "subtitle": "مقایسه مفهومی روش‌های یادگیری",
+        "data": [
+          {
+            "label": "فقط مطالعه کتاب",
+            "value": 25,
+            "suffix": "%"
+          },
+          {
+            "label": "مشاهده فیلم ضبط‌شده",
+            "value": 55,
+            "suffix": "%"
+          },
+          {
+            "label": "سوپرویژن زنده و حضوری",
+            "value": 90,
+            "suffix": "%",
+            "highlight": true
+          }
+        ],
+        "sourceLabel": "نمایش مفهومی آموزشی"
+      },
+      "narration": "تفاوتش توی عمل واضحه: خوندن کتاب فقط تئوری می‌سازه، دیدن فیلم فقط زاویه بیرونی می‌ده؛ اما سوپرویژن زنده، واکنش واقعی تو رو جلوی استاد اصلاح می‌کنه و اعتمادبه‌نفس بالینیت رو سریع‌تر بالا می‌بره."
+    },
+    {
+      "id": "scene-04-line-cta",
+      "start_sec": 32,
+      "end_sec": 45,
+      "visual_component": "LiamDataVisuals",
+      "visual_props": {
+        "kind": "line",
+        "title": "مسیر ورود حرفه‌ای قبل از پروانه",
+        "data": [
+          {
+            "label": "ارشد",
+            "value": 20
+          },
+          {
+            "label": "هماهنگی استاد",
+            "value": 48
+          },
+          {
+            "label": "سوپرویژن زنده",
+            "value": 78
+          },
+          {
+            "label": "آمادگی پروانه",
+            "value": 95,
+            "suffix": "%"
+          }
+        ],
+        "sourceLabel": "چک‌لیست آموزشی ravanliam.ir"
+      },
+      "narration": "لازم نیست تا روز دریافت پروانه فقط تماشاگر باشی. اگر می‌خوای چک‌لیست شروع مسیر آموزشی تحت سوپرویژن زنده و حضوری رو داشته باشی، کلمه سوپرویژن رو کامنت کن تا برات ارسال کنم."
+    }
+  ],
+  "caption": "هنوز پروانه نظام روانشناسی نگرفتی و فکر می‌کنی باید فقط بشینی و منتظر بمونی؟\nکارِ مستقل بدون پروانه مجاز نیست، اما مسیر آموزشی تحت سوپرویژن زنده و حضوری با هماهنگی استاد، یکی از استانداردترین راه‌ها برای کسب تجربه واقعی و آماده شدن قبل از ورود حرفه‌ای به اتاق درمانه.\n(نمودار این ریلز یک نمایش مفهومی برای مقایسه مراحل یادگیری بالینی است.)\n\nبرای دریافت چک‌لیست شروع این مسیر و شرایط هماهنگی با استاد، کلمه «سوپرویژن» را کامنت کن."
+}
