@@ -142,7 +142,7 @@ jobs:
               }
               data = json.dumps(payload).encode("utf-8")
               for k_idx, api_key in enumerate(keys):
-                  url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key={api_key}"
+                  url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key={''.join(api_key.split())}"
                   for attempt in range(2):
                       try:
                           req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}, method="POST")
