@@ -113,9 +113,11 @@ jobs:
 
           keys = []
           for env_name in ("GEMINI_API_KEY", "GEMINI_KEY_ALT1", "GEMINI_KEY_ALT2", "GEMINI_KEY_ALT3"):
-              val = (os.environ.get(env_name) or "").strip()
-              if val and val not in keys:
-                  keys.append(val)
+              raw = os.environ.get(env_name) or ""
+              for part in raw.replace(";", ",").replace("\n", ",").split(","):
+                  val = "".join(part.split())
+                  if val and val not in keys:
+                      keys.append(val)
           assert keys, "No Gemini API keys available"
           print(f"Loaded {len(keys)} Gemini API key(s) for failover")
 
