@@ -5,6 +5,8 @@ export type HmkActorPose = "open" | "calm" | "shrug" | "guard";
 export type HmkOpenerTemplate = "A" | "B" | "C" | "D";
 export type HmkGlowAnchor = "center" | "top-left" | "top-right" | "bottom-left" | "bottom-right";
 export type HmkCharacterModel = "A" | "B" | "C" | "orig";
+export type LiamStylePreset = "warm_ivory" | "soft_mist" | "academic_grid" | "three_mesh" | "slate_emerald" | "obsidian_minimal";
+export type LiamCharacterModel = "three_neural" | "data_first" | "vector_bust" | "editorial_orbit" | "none";
 
 export interface HmkThemeConfig {
   bgColor: string;
@@ -36,41 +38,44 @@ export interface HmkThemeConfig {
   ch: { x: number; y: number };
   sp: { x: number; y: number };
   sub: { x: number; y: number };
+  isLightTheme?: boolean;
 }
 
-export const LIAM_CHARACTER_MODEL: HmkCharacterModel = "C";
-export const LIAM_VISUAL_PRIORITY: "data-first" | "actor-first" = "data-first";
+export const LIAM_STYLE_PRESET: LiamStylePreset = "warm_ivory";
+export const LIAM_CHARACTER_MODEL: LiamCharacterModel = "three_neural";
+export const LIAM_VISUAL_PRIORITY: "data-first" | "hybrid-data" = "hybrid-data";
 
 export const HMK_THEME: HmkThemeConfig = {
-  bgColor: "#0B1220",
-  glowColor: "#C8A24A",
-  glowStrength: 46,
-  glowAnchor: "bottom-left",
-  vignette: 90,
-  compassShow: true,
-  compassOp: 12,
-  compassColor: "#B4913E",
-  charFill: "#162238",
-  charStroke: "#F3EFE6",
-  charStrokeWidth: 2.6,
-  heartColor: "#E2C16B",
-  heartGlow: 42,
+  bgColor: "#F6F2E9",
+  glowColor: "#B0892F",
+  glowStrength: 28,
+  glowAnchor: "top-right",
+  vignette: 12,
+  compassShow: false,
+  compassOp: 0,
+  compassColor: "#B0892F",
+  charFill: "#EDE6D6",
+  charStroke: "#0F1E3A",
+  charStrokeWidth: 2.2,
+  heartColor: "#B0892F",
+  heartGlow: 32,
   pose: "open",
-  charScale: 1.30,
+  charScale: 1.25,
   charSide: "center",
   openerTemplate: "A",
   coverThumbOffsetMs: 680,
   clShow: true,
   clStyle: "solid",
-  spStyle: "glass-clean",
+  spStyle: "gold-edge",
   subStyle: "pill",
-  cardAccent: "#C8A24A",
-  cardAlpha: 44,
-  spWidth: 740,
+  cardAccent: "#B0892F",
+  cardAlpha: 86,
+  spWidth: 780,
   cl: { x: 490, y: 205 },
   ch: { x: 125, y: 330 },
   sp: { x: 48, y: 1125 },
   sub: { x: 59, y: 1415 },
+  isLightTheme: true,
 };
 
 export const hexToRgbString = (hex: string): string => {
