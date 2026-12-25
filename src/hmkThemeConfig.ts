@@ -6,7 +6,7 @@ export type HmkOpenerTemplate = "A" | "B" | "C" | "D";
 export type HmkGlowAnchor = "center" | "top-left" | "top-right" | "bottom-left" | "bottom-right";
 export type HmkCharacterModel = "A" | "B" | "C" | "orig";
 export type LiamStylePreset = "warm_ivory" | "soft_mist" | "academic_grid" | "three_mesh" | "slate_emerald" | "obsidian_minimal";
-export type LiamCharacterModel = "three_neural" | "data_first" | "vector_bust" | "editorial_orbit" | "none";
+export type LiamCoreStyle = "three_neural" | "data_first" | "vector_bust" | "editorial_orbit" | "none";
 
 export interface HmkThemeConfig {
   bgColor: string;
@@ -42,8 +42,9 @@ export interface HmkThemeConfig {
 }
 
 export const LIAM_STYLE_PRESET: LiamStylePreset = "warm_ivory";
-export const LIAM_CHARACTER_MODEL: LiamCharacterModel = "three_neural";
-export const LIAM_VISUAL_PRIORITY: "data-first" | "hybrid-data" = "hybrid-data";
+export const LIAM_CORE_STYLE: LiamCoreStyle = "three_neural";
+export const LIAM_CHARACTER_MODEL: HmkCharacterModel = "C";
+export const LIAM_VISUAL_PRIORITY: "data-first" | "actor-first" = "data-first";
 
 export const HMK_THEME: HmkThemeConfig = {
   bgColor: "#F6F2E9",
