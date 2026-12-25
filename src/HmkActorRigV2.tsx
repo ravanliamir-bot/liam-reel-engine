@@ -517,10 +517,10 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   if (LIAM_CHARACTER_MODEL === "C") {
     const coreX = hipX;
     const coreY = hipY - 155;
-    const corePulse = 1 + Math.sin(frame * 0.09) * 0.1 + voiceEnergy * 0.18;
-    const rotOuter = frame * 0.32;
-    const rotA = 32 + frame * 0.22;
-    const rotB = -32 - frame * 0.22;
+    const corePulse = 1 + Math.sin(frame * 0.04) * 0.025 + voiceEnergy * 0.04;
+    const rotOuter = frame * 0.12;
+    const rotA = 32 + frame * 0.07;
+    const rotB = -32 - frame * 0.07;
     const rOuter = 205 * orbitSpread;
     const rMidX = 168 * orbitSpread;
     const rMidY = 78 * orbitSpread;
@@ -537,6 +537,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
           transform: `scale(${scale})`,
           transformOrigin: "50% 50%",
           overflow: "visible",
+          opacity: 0.42,
         }}
       >
         <defs>
