@@ -15,9 +15,6 @@ export interface HmkScriptBeat {
   voiceDirection?: string;
 }
 
-const LIAM_VOICE_EP3 =
-  "deep, grounded, slightly raspy and textured adult male Tehran Persian clinical voice, serious and characterful, natural spoken Persian cadence with deliberate dramatic pauses, zero robotic flatness";
-
 export const HMK_LOCKED_SCRIPT: {
   topic: string;
   checklistHeader?: string;
@@ -45,7 +42,7 @@ export const HMK_LOCKED_SCRIPT: {
       intensity: 0.86,
       sfx: "impact",
       visualSymbol: "spark",
-      voiceDirection: LIAM_VOICE_EP3,
+      voiceDirection: "deep grounded slightly raspy adult male Tehran Persian clinical voice, serious and characterful, natural spoken cadence with deliberate pauses",
     },
     {
       id: "sign1",
@@ -58,7 +55,7 @@ export const HMK_LOCKED_SCRIPT: {
       intensity: 0.90,
       sfx: "whoosh",
       visualSymbol: "shield",
-      voiceDirection: LIAM_VOICE_EP3,
+      voiceDirection: "deep grounded slightly raspy adult male Tehran Persian clinical voice, serious and characterful, natural spoken cadence with deliberate pauses",
     },
     {
       id: "sign2",
@@ -71,7 +68,7 @@ export const HMK_LOCKED_SCRIPT: {
       intensity: 0.92,
       sfx: "tick",
       visualSymbol: "anchor",
-      voiceDirection: LIAM_VOICE_EP3,
+      voiceDirection: "deep grounded slightly raspy adult male Tehran Persian clinical voice, serious and characterful, natural spoken cadence with deliberate pauses",
     },
     {
       id: "sign3",
@@ -84,7 +81,7 @@ export const HMK_LOCKED_SCRIPT: {
       intensity: 0.88,
       sfx: "impact",
       visualSymbol: "unlocked_gate",
-      voiceDirection: LIAM_VOICE_EP3,
+      voiceDirection: "deep grounded slightly raspy adult male Tehran Persian clinical voice, serious and characterful, natural spoken cadence with deliberate pauses",
     },
     {
       id: "reframe",
@@ -97,7 +94,7 @@ export const HMK_LOCKED_SCRIPT: {
       intensity: 0.88,
       sfx: "chime",
       visualSymbol: "unlocked_gate",
-      voiceDirection: LIAM_VOICE_EP3,
+      voiceDirection: "deep grounded slightly raspy adult male Tehran Persian clinical voice, serious and characterful, natural spoken cadence with deliberate pauses",
     },
   ],
 };
