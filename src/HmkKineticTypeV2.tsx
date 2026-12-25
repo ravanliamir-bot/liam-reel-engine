@@ -499,7 +499,7 @@ export const HmkBrandBadgeV2: React.FC<{
           color: "#FDE68A",
         }}
       >
-        hamidhmk.ir
+        ravanliam.ir
       </span>
     </div>
   );
