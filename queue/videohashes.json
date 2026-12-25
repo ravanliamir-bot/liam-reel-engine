@@ -1,0 +1,82 @@
+[
+  {
+    "episode_id": "kw-v4-10-resentment-buildup-tplC",
+    "ig_permalink": "https://www.instagram.com/reel/DhVgdf6hxZO/",
+    "template": "C",
+    "hashes": {
+      "t0_0": "ce57f3cd0e000404",
+      "t1_5": "0e0f170717070f0e",
+      "t3_0": "0f0f170f13070f0e"
+    }
+  },
+  {
+    "episode_id": "kw-v4-08-weaponized-incompetence-tplD",
+    "ig_permalink": "https://www.instagram.com/reel/DhV29AEhlsU/",
+    "template": "D",
+    "hashes": {
+      "t0_0": "000c0f0f0f920686",
+      "t1_5": "0f0f1b1f0b0f0f0f",
+      "t3_0": "0f0f1b1717070f0f"
+    }
+  },
+  {
+    "episode_id": "kw-v4-06-darvo-tplA",
+    "ig_permalink": "https://www.instagram.com/reel/DhV7aXcNtBB/",
+    "template": "A",
+    "hashes": {
+      "t0_0": "ff9f1fbe3f7f1e06",
+      "t1_5": "0f0f0f0f07030307",
+      "t3_0": "0f0f0f0f0d030307"
+    }
+  },
+  {
+    "episode_id": "kw-v4-07-reactive-abuse-tplB",
+    "ig_permalink": "https://www.instagram.com/reel/DhWBL9hArKo/",
+    "template": "B",
+    "hashes": {
+      "t0_0": "0101010120307c7c",
+      "t1_5": "0f070b0f13070f0e",
+      "t3_0": "0f070b0f0b07070e"
+    }
+  },
+  {
+    "episode_id": "kw-p-01-fear-double-texting-emeraldD",
+    "ig_permalink": "https://www.instagram.com/reel/DhWLOkAORjt/",
+    "template": "D-emerald",
+    "hashes": {
+      "t0_0": "00040f0f07860606",
+      "t1_5": "0707060f07070f0f",
+      "t3_0": "0707060f06070f0f"
+    }
+  },
+  {
+    "episode_id": "kw-p-02-hiding-hurt-behind-jokes-royalA",
+    "ig_permalink": "https://www.instagram.com/reel/DhWirc0sk73/",
+    "template": "A-royal-violet",
+    "hashes": {
+      "t0_0": "301e0e0101020106",
+      "t1_5": "0f0f1b171307070f",
+      "t3_0": "0f1f1b0f0b070f0f"
+    }
+  },
+  {
+    "episode_id": "kw-istdp-onoff-01-tealC",
+    "ig_permalink": "https://www.instagram.com/reel/DhWl3ddqmci/",
+    "template": "C-teal-amber",
+    "hashes": {
+      "t0_0": "b60b73cd0e120606",
+      "t1_5": "0f0f0f0f0d030703",
+      "t3_0": "0f0f0f0f06030703"
+    }
+  },
+  {
+    "episode_id": "kw-istdp-migration-01-copperB",
+    "ig_permalink": "https://www.instagram.com/reel/DhXHfkcMjdq/",
+    "template": "B-copper-slate",
+    "hashes": {
+      "t0_0": "4101014134387e7e",
+      "t1_5": "0f07090f0b07070f",
+      "t3_0": "0f07090f0d070f0f"
+    }
+  }
+]

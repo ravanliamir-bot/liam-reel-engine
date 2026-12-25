@@ -1,0 +1,69 @@
+name: HMK V2 Mid 5s Visual Check
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_frame:
+        description: "Start frame (30fps)"
+        required: false
+        default: "1350"
+      end_frame:
+        description: "End frame (30fps)"
+        required: false
+        default: "1499"
+
+jobs:
+  preview-5s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            public/fonts
+          key: hmk-v2-node-${{ hashFiles('package.json') }}
+
+      - name: Install dependencies & TypeScript check
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          npx tsc -p tsconfig.json --noEmit
+
+      - name: Fetch Vazirmatn Persian fonts
+        run: |
+          mkdir -p public/fonts
+          curl -fsSL -o public/fonts/Vazirmatn-Regular.woff2 "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-Regular.woff2"
+          curl -fsSL -o public/fonts/Vazirmatn-Bold.woff2 "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-Bold.woff2"
+          curl -fsSL -o public/fonts/Vazirmatn-ExtraBold.woff2 "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-ExtraBold.woff2"
+          ls -lh public/fonts/
+
+      - name: Run preflight code & safe-zone audit
+        run: python3 scripts/qa_preflight_audit.py
+
+      - name: Render 5s mid clip + 2 QA stills
+        env:
+          START_F: ${{ inputs.start_frame }}
+          END_F: ${{ inputs.end_frame }}
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts HmkV2-SaviorComplex out/mid_5s.mp4 \
+            --frames="${START_F}-${END_F}" --muted --concurrency=4 --codec=h264
+          npx remotion still src/index.ts HmkV2-SaviorComplex out/mid_f1380.png --frame=1380
+          npx remotion still src/index.ts HmkV2-SaviorComplex out/mid_f1440.png --frame=1440
+          ls -lh out/
+
+      - name: Upload 5s preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hmk-v2-mid-5s
+          path: |
+            out/mid_5s.mp4
+            out/mid_f1380.png
+            out/mid_f1440.png
+          retention-days: 7

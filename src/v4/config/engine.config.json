@@ -1,0 +1,14 @@
+{
+  "engine_version": "4.1-fenrir-3layer",
+  "voiceover": {
+    "tts_voice": "Fenrir",
+    "rvc_model": "none",
+    "audio_mode": "3layer-native-fenrir-sfx-bgm",
+    "diacritics_allowed": false
+  },
+  "publishing": {
+    "trial_params": {
+      "graduation_strategy": "MANUAL"
+    }
+  }
+}
