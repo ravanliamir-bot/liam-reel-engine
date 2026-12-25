@@ -39,11 +39,12 @@ export interface HmkThemeConfig {
 }
 
 export const LIAM_CHARACTER_MODEL: HmkCharacterModel = "C";
+export const LIAM_VISUAL_PRIORITY: "data-first" | "actor-first" = "data-first";
 
 export const HMK_THEME: HmkThemeConfig = {
   bgColor: "#0B1220",
   glowColor: "#C8A24A",
-  glowStrength: 66,
+  glowStrength: 46,
   glowAnchor: "bottom-left",
   vignette: 90,
   compassShow: true,
@@ -53,7 +54,7 @@ export const HMK_THEME: HmkThemeConfig = {
   charStroke: "#F3EFE6",
   charStrokeWidth: 2.6,
   heartColor: "#E2C16B",
-  heartGlow: 78,
+  heartGlow: 42,
   pose: "open",
   charScale: 1.30,
   charSide: "center",
