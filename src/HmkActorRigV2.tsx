@@ -1,6 +1,6 @@
-import { HMK_THEME, LIAM_CHARACTER_MODEL } from "./hmkThemeConfig";
+import { HMK_THEME } from "./hmkThemeConfig";
 import React from "react";
-import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { useCurrentFrame } from "remotion";
 
 export type ActorEmotion =
   | "neutral"
@@ -16,313 +16,40 @@ export type HandPose = "open" | "fist" | "temple" | "reach" | "closed";
 export interface ActorV2Keyframe {
   frame: number;
   emotion: ActorEmotion;
-  stageX?: number; // -320..+320 px offset in 1080x1920
-  stageY?: number; // -180..+180 px offset
-  facingDeg?: number; // pseudo-3D turn: -25 (left) .. 0 (front) .. +25 (right)
+  stageX?: number;
+  stageY?: number;
+  facingDeg?: number;
   handPose?: HandPose;
-  gazeX?: number; // -12..+12
-  gazeY?: number; // -6..+6
-  heartGlow?: number; // optional director override (minimum floor 0.18 enforced)
-  spineBendDeg?: number; // optional director override
-  headPitchDeg?: number; // optional director override
-  leftArmDeg?: number; // optional director override
-  rightArmDeg?: number; // optional director override
-  orbitSpread?: number; // optional director override
+  gazeX?: number;
+  gazeY?: number;
+  heartGlow?: number;
+  spineBendDeg?: number;
+  headPitchDeg?: number;
+  leftArmDeg?: number;
+  rightArmDeg?: number;
+  orbitSpread?: number;
 }
-
-interface PosePreset {
-  spineBendDeg: number;
-  kneeBendDeg: number;
-  chestDropY: number;
-  headPitchDeg: number;
-  browTiltDeg: number; // + = worried/sad inner-up, - = V-angry/anxious
-  browLiftY: number;
-  eyeAperture: number; // 0.32 (heavy/downcast) .. 1.0 (wide/alert)
-  leftArmDeg: number;
-  leftForearmDeg: number;
-  rightArmDeg: number;
-  rightForearmDeg: number;
-  heartColor: string;
-  heartGlow: number; // 0.18..1.0 (always visible, dimmed on dark/depressed)
-  heartRadius: number;
-  rimColor: string;
-  orbitSpread: number; // < 1 contracts inward, > 1 expands outward
-  tremorAmp: number;
-}
-
-const PRESETS: Record<ActorEmotion, PosePreset> = {
-  neutral: {
-    spineBendDeg: 0,
-    kneeBendDeg: 2,
-    chestDropY: 0,
-    headPitchDeg: 0,
-    browTiltDeg: 0,
-    browLiftY: 0,
-    eyeAperture: 0.72,
-    leftArmDeg: 7,
-    leftForearmDeg: 9,
-    rightArmDeg: -7,
-    rightForearmDeg: -9,
-    heartColor: HMK_THEME.heartColor, // Warm candle-yellow visual hook (never flat white)
-    heartGlow: HMK_THEME.heartGlow / 100,
-    heartRadius: 14,
-    rimColor: HMK_THEME.charStroke,
-    orbitSpread: 0.92,
-    tremorAmp: 0,
-  },
-  depressed: {
-    spineBendDeg: 28, // Deep downcast slump (سرافکندگی واضح)
-    kneeBendDeg: 16,
-    chestDropY: 32,
-    headPitchDeg: 34, // Head clearly bowed down
-    browTiltDeg: 18, // Sad inner-up brow
-    browLiftY: 4,
-    eyeAperture: 0.34, // Heavy downcast eyes
-    leftArmDeg: 14,
-    leftForearmDeg: 20,
-    rightArmDeg: -14,
-    rightForearmDeg: -20,
-    heartColor: "#2563EB", // Deep blue (ONLY for genuine depression)
-    heartGlow: 0.22, // Dimmed hollow heart, still clearly visible
-    heartRadius: 10,
-    rimColor: HMK_THEME.charStroke,
-    orbitSpread: 0.78,
-    tremorAmp: 0,
-  },
-  numb: {
-    spineBendDeg: 10,
-    kneeBendDeg: 5,
-    chestDropY: 16,
-    headPitchDeg: 14,
-    browTiltDeg: 5,
-    browLiftY: 2,
-    eyeAperture: 0.32,
-    leftArmDeg: 6,
-    leftForearmDeg: 8,
-    rightArmDeg: -6,
-    rightForearmDeg: -8,
-    heartColor: "#0EA5E9",
-    heartGlow: 0.18,
-    heartRadius: 9,
-    rimColor: HMK_THEME.charStroke,
-    orbitSpread: 0.74,
-    tremorAmp: 0,
-  },
-  anxious: {
-    spineBendDeg: 12,
-    kneeBendDeg: 10,
-    chestDropY: 12,
-    headPitchDeg: 9,
-    browTiltDeg: -22, // Sharp V-brow tension
-    browLiftY: -2,
-    eyeAperture: 1.0, // Wide alert eyes
-    leftArmDeg: 46,
-    leftForearmDeg: 84,
-    rightArmDeg: -46,
-    rightForearmDeg: -84,
-    heartColor: "#EF4444", // Anxiety = Red!
-    heartGlow: 0.95,
-    heartRadius: 20,
-    rimColor: HMK_THEME.charStroke,
-    orbitSpread: 0.62, // Symbols press inward tightly
-    tremorAmp: 5.8,
-  },
-  angry: {
-    spineBendDeg: -4,
-    kneeBendDeg: 8,
-    chestDropY: 4,
-    headPitchDeg: -4,
-    browTiltDeg: -26,
-    browLiftY: -4,
-    eyeAperture: 0.92,
-    leftArmDeg: 36,
-    leftForearmDeg: 72,
-    rightArmDeg: -36,
-    rightForearmDeg: -72,
-    heartColor: "#DC2626",
-    heartGlow: 1.0,
-    heartRadius: 21,
-    rimColor: HMK_THEME.charStroke,
-    orbitSpread: 0.72,
-    tremorAmp: 1.8,
-  },
-  explaining: {
-    spineBendDeg: 2,
-    kneeBendDeg: 3,
-    chestDropY: 0,
-    headPitchDeg: -3,
-    browTiltDeg: 3,
-    browLiftY: -1,
-    eyeAperture: 0.86,
-    leftArmDeg: 18,
-    leftForearmDeg: 28,
-    rightArmDeg: -68,
-    rightForearmDeg: -36,
-    heartColor: "#FBBF24", // Understanding/Explanation = Warm Yellow/Gold
-    heartGlow: 0.82,
-    heartRadius: 17,
-    rimColor: HMK_THEME.charStroke,
-    orbitSpread: 1.08,
-    tremorAmp: 0,
-  },
-  clarity: {
-    spineBendDeg: -6, // Open chest, lifted posture
-    kneeBendDeg: 0,
-    chestDropY: -8,
-    headPitchDeg: -10,
-    browTiltDeg: 0,
-    browLiftY: -4,
-    eyeAperture: 0.92,
-    leftArmDeg: 32,
-    leftForearmDeg: 18,
-    rightArmDeg: -32,
-    rightForearmDeg: -18,
-    heartColor: "#FBBF24", // Calm & Clarity = Bright Yellow/Gold
-    heartGlow: 1.0,
-    heartRadius: 24,
-    rimColor: HMK_THEME.charStroke,
-    orbitSpread: 1.34, // Symbols expand outward, opening space
-    tremorAmp: 0,
-  },
-};
-
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t;
-}
-
-function hexToRgb(hex: string): [number, number, number] {
-  const c = hex.replace("#", "");
-  const n = parseInt(c, 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-function lerpColor(c1: string, c2: string, t: number): string {
-  const [r1, g1, b1] = hexToRgb(c1);
-  const [r2, g2, b2] = hexToRgb(c2);
-  const clamped = Math.max(0, Math.min(1, t));
-  return `rgb(${Math.round(lerp(r1, r2, clamped))}, ${Math.round(
-    lerp(g1, g2, clamped)
-  )}, ${Math.round(lerp(b1, b2, clamped))})`;
-}
-
-/**
- * Illusion-of-Life transition curve:
- * - 0.00..0.15: subtle anticipation (-6% wind-up)
- * - 0.15..0.82: expressive ease-out into slight overshoot (+5%)
- * - 0.82..1.00: organic settle to 1.0
- */
-function illusionCurve(raw: number): number {
-  if (raw <= 0) return 0;
-  if (raw >= 1) return 1;
-  if (raw < 0.15) {
-    const p = raw / 0.15;
-    return -0.06 * Math.sin(p * Math.PI);
-  }
-  if (raw < 0.82) {
-    const p = (raw - 0.15) / 0.67;
-    return Easing.out(Easing.cubic)(p) * 1.05;
-  }
-  const p = (raw - 0.82) / 0.18;
-  return 1.05 - 0.05 * Easing.inOut(Easing.quad)(p);
-}
-
-function getPalpitationBounceY(frame: number, emA: ActorEmotion, emB: ActorEmotion, rawT: number): number {
-  const wA = emA === "anxious" ? 1 : emA === "angry" ? 0.7 : 0;
-  const wB = emB === "anxious" ? 1 : emB === "angry" ? 0.7 : 0;
-  const w = lerp(wA, wB, rawT);
-  if (w <= 0.01) return 0;
-  const cycle = (frame % 18) / 18;
-  const lub = Math.exp(-Math.pow((cycle - 0.14) / 0.085, 2));
-  const dub = 0.68 * Math.exp(-Math.pow((cycle - 0.36) / 0.085, 2));
-  return -w * (lub + dub) * 12.5;
-}
-
-function getTransition(
-  frame: number,
-  keyframes: ActorV2Keyframe[],
-  delayFrames: number,
-  duration = 26,
-  useIllusion = true
-): {
-  a: ActorV2Keyframe;
-  b: ActorV2Keyframe;
-  t: number;
-  rawT: number;
-} {
-  const sorted = [...keyframes].sort((x, y) => x.frame - y.frame);
-  if (sorted.length === 0) {
-    const def: ActorV2Keyframe = { frame: 0, emotion: "neutral" };
-    return { a: def, b: def, t: 1, rawT: 1 };
-  }
-  let idx = 0;
-  for (let i = 0; i < sorted.length; i++) {
-    if (frame >= sorted[i].frame + delayFrames) idx = i;
-  }
-  const b = sorted[idx];
-  const a = sorted[Math.max(0, idx - 1)];
-  if (idx === 0) return { a: b, b, t: 1, rawT: 1 };
-  const elapsed = frame - (b.frame + delayFrames);
-  const raw = interpolate(elapsed, [0, duration], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  return {
-    a,
-    b,
-    t: useIllusion ? illusionCurve(raw) : Easing.inOut(Easing.cubic)(raw),
-    rawT: raw,
-  };
-}
-
-/** Sleek minimalist hand silhouette */
-const HandSilhouette: React.FC<{
-  pose: HandPose;
-  side: "left" | "right";
-  rimColor: string;
-}> = ({ pose, side, rimColor }) => {
-  const flip = side === "left" ? 1 : -1;
-  if (pose === "fist" || pose === "closed") {
-    return (
-      <g transform={`scale(${flip}, 1)`}>
-        <rect
-          x="-9"
-          y="-3"
-          width="18"
-          height="20"
-          rx="8"
-          fill="#070B14"
-          stroke={rimColor}
-          strokeWidth="1.8"
-        />
-      </g>
-    );
-  }
-  const spread = pose === "reach" ? 1.18 : 1.0;
-  return (
-    <g transform={`scale(${flip * spread}, ${spread})`}>
-      <path
-        d="M-6,-2 C-9,5 -11,14 -7,22 C-4,27 2,28 6,24 C9,20 9,10 6,-2 Z"
-        fill="#070B14"
-        stroke={rimColor}
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M-7,6 C-12,10 -12,15 -9,17"
-        fill="none"
-        stroke={rimColor}
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </g>
-  );
-};
 
 export interface HmkActorRigV2Props {
   keyframes: ActorV2Keyframe[];
-  audioEnvelope?: number[]; // V2.5: 30fps normalized 0..1 vocal energy
+  audioEnvelope?: number[];
   scale?: number;
   showOrbitals?: boolean;
+}
+
+function getActiveKeyframe(frame: number, keyframes: ActorV2Keyframe[]): ActorV2Keyframe {
+  if (!keyframes || keyframes.length === 0) {
+    return { frame: 0, emotion: "neutral" };
+  }
+  let current = keyframes[0];
+  for (let i = 0; i < keyframes.length; i++) {
+    if (keyframes[i].frame <= frame) {
+      current = keyframes[i];
+    } else {
+      break;
+    }
+  }
+  return current;
 }
 
 export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
@@ -332,687 +59,234 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   showOrbitals = true,
 }) => {
   const frame = useCurrentFrame();
+  const time = frame / 30;
   const voiceEnergy = audioEnvelope
     ? Math.max(0, Math.min(1, audioEnvelope[frame] ?? 0))
     : 0;
 
-  // Overlapping action delays (Illusion of Life: Spine -> Head -> Arms -> Orbitals)
-  const trBody = getTransition(frame, keyframes, 0, 26, true);
-  const trHead = getTransition(frame, keyframes, 4, 22, true);
-  const trArm = getTransition(frame, keyframes, 7, 24, true);
-  const trOrbit = getTransition(frame, keyframes, 10, 30, false);
+  const active = getActiveKeyframe(frame, keyframes);
+  const stageX = active.stageX ?? 0;
+  const stageY = active.stageY ?? 0;
 
-  const pA = PRESETS[trBody.a.emotion];
-  const pB = PRESETS[trBody.b.emotion];
-  const hA = PRESETS[trHead.a.emotion];
-  const hB = PRESETS[trHead.b.emotion];
-  const aA = PRESETS[trArm.a.emotion];
-  const aB = PRESETS[trArm.b.emotion];
-  const oA = PRESETS[trOrbit.a.emotion];
-  const oB = PRESETS[trOrbit.b.emotion];
+  const cx = 400 + stageX * 0.25;
+  const cy = 370 + stageY * 0.25;
 
-  // Locomotion, weight transfer & stage blocking
-  const stageX = lerp(trBody.a.stageX ?? 0, trBody.b.stageX ?? 0, trBody.t);
-  const stageY = lerp(trBody.a.stageY ?? 0, trBody.b.stageY ?? 0, trBody.t);
-  const facingDeg = lerp(
-    trBody.a.facingDeg ?? 0,
-    trBody.b.facingDeg ?? 0,
-    trBody.t
-  );
-  const weightShiftX = facingDeg * 0.42;
+  const isLight = HMK_THEME.isLightTheme ?? true;
+  const ink = isLight ? "#0F1E3A" : "#F3EFE6";
+  const accent = HMK_THEME.heartColor || "#B0892F";
+  const accent2 = isLight ? "#1D3557" : "#60A5FA";
 
-  // Subtle step bob when moving horizontally
-  const stepBob =
-    Math.abs(Math.sin(frame * 0.14)) *
-    (Math.abs((trBody.b.stageX ?? 0) - (trBody.a.stageX ?? 0)) > 20 &&
-    trBody.rawT > 0.05 &&
-    trBody.rawT < 0.95
-      ? 8
-      : 0);
+  const N = 34;
+  const baseR = 172 * (1 + voiceEnergy * 0.06 + Math.sin(time * 1.4) * 0.02);
+  const tilt = 0.34 + Math.sin(time * 0.45) * 0.09;
+  const yaw = time * 0.52;
 
-  const breath = Math.sin(frame * 0.085) * (3.4 + voiceEnergy * 1.4);
-  const spineBend = lerp(
-    trBody.a.spineBendDeg ?? pA.spineBendDeg,
-    trBody.b.spineBendDeg ?? pB.spineBendDeg,
-    trBody.t
-  );
-  const kneeBend = lerp(pA.kneeBendDeg, pB.kneeBendDeg, trBody.t);
-  const chestDropY =
-    lerp(pA.chestDropY, pB.chestDropY, trBody.t) + breath - stepBob;
-
-  // Dynamic gaze + natural eye blink every ~3.4s
-  const blinkCycle = frame % 102;
-  const blinkScale =
-    blinkCycle >= 96 && blinkCycle <= 101
-      ? Math.abs(blinkCycle - 98.5) / 2.5
-      : 1;
-
-  // V2.5: Subtle vocal head nod when speaking
-  const vocalHeadNod = audioEnvelope
-    ? -voiceEnergy * 2.6 * Math.sin(frame * 0.24)
-    : trHead.b.emotion === "explaining"
-    ? Math.sin(frame * 0.11) * 2.5
-    : 0;
-
-  const headPitch =
-    lerp(
-      trHead.a.headPitchDeg ?? hA.headPitchDeg,
-      trHead.b.headPitchDeg ?? hB.headPitchDeg,
-      trHead.t
-    ) + vocalHeadNod;
-
-  const browTilt = lerp(hA.browTiltDeg, hB.browTiltDeg, trHead.t);
-  const browLift =
-    lerp(hA.browLiftY, hB.browLiftY, trHead.t) - voiceEnergy * 1.6;
-  const eyeAperture =
-    lerp(hA.eyeAperture, hB.eyeAperture, trHead.t) * Math.max(0.12, blinkScale);
-
-  const gazeShift =
-    trHead.b.emotion === "anxious"
-      ? Math.sin(frame * 0.28) * 3.5
-      : trHead.b.emotion === "explaining"
-      ? Math.sin(frame * 0.09) * 2.8
-      : 0;
-  const gazeX =
-    lerp(trHead.a.gazeX ?? 0, trHead.b.gazeX ?? 0, trHead.t) + gazeShift;
-  const gazeY = lerp(trHead.a.gazeY ?? 0, trHead.b.gazeY ?? 0, trHead.t);
-
-  // V2.5: Voice-reactive hand articulation (moves with speech energy, settles in silence)
-  const ampScale = audioEnvelope
-    ? trArm.b.emotion === "explaining" || trArm.b.emotion === "clarity"
-      ? 5 + voiceEnergy * 18
-      : 2 + voiceEnergy * 10
-    : trArm.b.emotion === "explaining"
-    ? 14
-    : 2;
-  const explainWave = Math.sin(frame * 0.18) * ampScale;
-  const explainWaveOpp = Math.cos(frame * 0.14) * (ampScale * 0.85);
-
-  const leftArmDeg =
-    lerp(
-      trArm.a.leftArmDeg ?? aA.leftArmDeg,
-      trArm.b.leftArmDeg ?? aB.leftArmDeg,
-      trArm.t
-    ) +
-    explainWave * 0.5;
-  const leftForearmDeg =
-    lerp(aA.leftForearmDeg, aB.leftForearmDeg, trArm.t) + explainWave;
-  const rightArmDeg =
-    lerp(
-      trArm.a.rightArmDeg ?? aA.rightArmDeg,
-      trArm.b.rightArmDeg ?? aB.rightArmDeg,
-      trArm.t
-    ) +
-    explainWaveOpp * 0.65;
-  const rightForearmDeg =
-    lerp(aA.rightForearmDeg, aB.rightForearmDeg, trArm.t) + explainWaveOpp;
-
-  const tremorAmp = lerp(pA.tremorAmp, pB.tremorAmp, trBody.rawT);
-  const tremorX = Math.sin(frame * 2.3) * tremorAmp;
-  const palpitationBounceY = getPalpitationBounceY(frame, trBody.a.emotion, trBody.b.emotion, trBody.rawT);
-  const tremorY = Math.cos(frame * 2.7) * (tremorAmp * 0.72) + palpitationBounceY;
-
-  const heartColor = lerpColor(pA.heartColor, pB.heartColor, trBody.rawT);
-  const isUrgent =
-    trBody.b.emotion === "anxious" || trBody.b.emotion === "angry";
-  // Organic candle flicker: breathes between dim (کم‌سو) and bright (پر‌سو)
-  const candleWave =
-    0.58 +
-    0.26 * Math.sin(frame * 0.16) +
-    0.12 * Math.sin(frame * 0.41 + 1.3) +
-    0.06 * Math.cos(frame * 0.73);
-  const baseHeartGlow = Math.max(
-    0.18,
-    lerp(
-      trBody.a.heartGlow ?? pA.heartGlow,
-      trBody.b.heartGlow ?? pB.heartGlow,
-      trBody.rawT
-    )
-  );
-  const heartGlow = Math.max(
-    0.18,
-    Math.min(1.0, baseHeartGlow * (isUrgent ? 0.85 + 0.15 * candleWave : 0.45 + 0.72 * candleWave))
-  );
-  const heartPulse =
-    (isUrgent
-      ? 1 + 0.16 * Math.sin(frame * 0.48)
-      : 1 + 0.11 * Math.sin(frame * 0.16) + 0.04 * Math.sin(frame * 0.41 + 1.3)) +
-    voiceEnergy * 0.07;
-  const heartRadius =
-    lerp(pA.heartRadius, pB.heartRadius, trBody.rawT) * heartPulse;
-
-  const rimColor = lerpColor(pA.rimColor, pB.rimColor, trBody.rawT);
-  const orbitSpread = lerp(
-    trOrbit.a.orbitSpread ?? oA.orbitSpread,
-    trOrbit.b.orbitSpread ?? oB.orbitSpread,
-    trOrbit.t
-  );
-  const handPose: HandPose = trArm.b.handPose ?? "open";
-
-  // Illusion of Life: Volume-preserving Squash & Stretch on anticipation, transition & breath
-  const transMove = Math.abs((trBody.b.stageX ?? 0) - (trBody.a.stageX ?? 0)) + Math.abs(pB.chestDropY - pA.chestDropY);
-  const impactSquash =
-    transMove > 8 && trBody.rawT > 0 && trBody.rawT < 1
-      ? trBody.rawT < 0.16
-        ? -0.045 * Math.sin((trBody.rawT / 0.16) * Math.PI)
-        : trBody.rawT < 0.72
-        ? 0.04 * Math.sin(((trBody.rawT - 0.16) / 0.56) * Math.PI)
-        : -0.025 * Math.sin(((trBody.rawT - 0.72) / 0.28) * Math.PI)
-      : 0;
-  const breathSquash = Math.sin(frame * 0.085) * 0.012;
-  const squashY = Math.max(0.91, Math.min(1.08, 1 + impactSquash + breathSquash));
-  const squashX = 1 / Math.sqrt(squashY);
-
-  const hipX = 400 + stageX + weightShiftX + tremorX;
-  const hipY = 610 + stageY + chestDropY * 0.35 + tremorY;
-
-  const eyeColor =
-    heartColor === "#2563EB" || heartColor === "#0EA5E9"
-      ? "#BFDBFE"
-      : "#F8FAFC";
-  const pupilOffsetX = Math.max(-3.6, Math.min(3.6, gazeX * 0.36));
-  const pupilOffsetY = Math.max(-1.8, Math.min(1.8, gazeY * 0.24));
-
-  // Liam Visual Identity — Model C: Neural Core (هسته عصبی)
-  if (LIAM_CHARACTER_MODEL === "C") {
-    const coreX = hipX;
-    const coreY = hipY - 155;
-    const corePulse = 1 + Math.sin(frame * 0.04) * 0.025 + voiceEnergy * 0.04;
-    const rotOuter = frame * 0.12;
-    const rotA = 32 + frame * 0.07;
-    const rotB = -32 - frame * 0.07;
-    const rOuter = 205 * orbitSpread;
-    const rMidX = 168 * orbitSpread;
-    const rMidY = 78 * orbitSpread;
-    const rShell = 72 * (1 + voiceEnergy * 0.08);
-    const coreR = Math.max(24, 34 * corePulse);
-    const strokeW = Math.max(1.2, HMK_THEME.charStrokeWidth);
-
-    return (
-      <svg
-        width={800}
-        height={1020}
-        viewBox="0 0 800 1020"
-        style={{
-          transform: `scale(${scale})`,
-          transformOrigin: "50% 50%",
-          overflow: "visible",
-          opacity: 0.42,
-        }}
-      >
-        <defs>
-          <radialGradient id="liamNeuralGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={heartColor} stopOpacity={Math.min(1, heartGlow * 1.1)} />
-            <stop offset="42%" stopColor={heartColor} stopOpacity={heartGlow * 0.6} />
-            <stop offset="100%" stopColor={heartColor} stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <g transform={`translate(${coreX}, ${coreY})`}>
-          {showOrbitals && (
-            <>
-              <circle
-                r={rOuter}
-                fill="none"
-                stroke={HMK_THEME.charStroke}
-                strokeOpacity={0.22}
-                strokeWidth={Math.max(1.1, strokeW * 0.6)}
-                strokeDasharray="10 14"
-                transform={`rotate(${rotOuter})`}
-              />
-              <circle
-                cx={rOuter}
-                cy={0}
-                r={8}
-                fill={heartColor}
-                opacity={0.9}
-                transform={`rotate(${rotOuter})`}
-              />
-              <circle
-                cx={-rOuter}
-                cy={0}
-                r={5.5}
-                fill={HMK_THEME.charStroke}
-                opacity={0.72}
-                transform={`rotate(${rotOuter})`}
-              />
-            </>
-          )}
-          <ellipse
-            rx={rMidX}
-            ry={rMidY}
-            fill="none"
-            stroke={HMK_THEME.charStroke}
-            strokeOpacity={0.48}
-            strokeWidth={strokeW * 0.85}
-            transform={`rotate(${rotA})`}
-          />
-          <ellipse
-            rx={rMidX}
-            ry={rMidY}
-            fill="none"
-            stroke={heartColor}
-            strokeOpacity={0.72}
-            strokeWidth={strokeW * 0.9}
-            transform={`rotate(${rotB})`}
-          />
-          <circle
-            cx={-rMidX}
-            cy={0}
-            r={6.5}
-            fill={HMK_THEME.charStroke}
-            opacity={0.92}
-            transform={`rotate(${rotA})`}
-          />
-          <circle
-            cx={rMidX}
-            cy={0}
-            r={7}
-            fill={heartColor}
-            opacity={0.95}
-            transform={`rotate(${rotB})`}
-          />
-          <circle
-            r={rShell * 1.9}
-            fill="url(#liamNeuralGlow)"
-            opacity={Math.min(1, heartGlow + voiceEnergy * 0.25)}
-          />
-          <circle
-            r={rShell}
-            fill={HMK_THEME.charFill}
-            stroke={HMK_THEME.charStroke}
-            strokeWidth={strokeW * 1.15}
-          />
-          <circle
-            r={coreR}
-            fill={heartColor}
-            opacity={Math.min(1, Math.max(0.28, heartGlow + voiceEnergy * 0.2))}
-          />
-        </g>
-      </svg>
-    );
+  const pts: Array<{ x: number; y: number; z: number; idx: number }> = [];
+  for (let i = 0; i < N; i++) {
+    const phi = Math.acos(1 - (2 * (i + 0.5)) / N);
+    const theta = Math.PI * (1 + Math.sqrt(5)) * i + yaw;
+    const x = Math.sin(phi) * Math.cos(theta);
+    const y = Math.cos(phi);
+    const z = Math.sin(phi) * Math.sin(theta);
+    const ry = y * Math.cos(tilt) - z * Math.sin(tilt);
+    const rz = y * Math.sin(tilt) + z * Math.cos(tilt);
+    const persp = 1 + rz * 0.14;
+    pts.push({
+      x: cx + x * baseR * persp,
+      y: cy + ry * baseR * persp,
+      z: rz,
+      idx: i,
+    });
   }
 
-  return (
-    <svg
-      width={800}
-      height={1020}
-      viewBox="0 0 800 1020"
-      style={{ transform: `scale(${scale * squashX}, ${scale * squashY})`, transformOrigin: "50% 62%", overflow: "visible" }}
-    >
-      <defs>
-        <radialGradient id="hmkHeartGlowV2" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor={heartColor} stopOpacity={Math.min(1, heartGlow * 1.1)} />
-          <stop
-            offset="38%"
-            stopColor={heartColor}
-            stopOpacity={heartGlow * 0.92}
-          />
-          <stop offset="100%" stopColor={heartColor} stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="hmkBodyGradV23" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#111827" />
-          <stop offset="55%" stopColor="#070B14" />
-          <stop offset="100%" stopColor="#030712" />
-        </linearGradient>
-      </defs>
+  const edges: Array<{ x1: number; y1: number; x2: number; y2: number; op: number; isGold: boolean }> = [];
+  const maxDist = 118;
+  for (let i = 0; i < N; i++) {
+    for (let j = i + 1; j < N; j++) {
+      const dx = pts[i].x - pts[j].x;
+      const dy = pts[i].y - pts[j].y;
+      const d = Math.hypot(dx, dy);
+      if (d < maxDist) {
+        const strength = 1 - d / maxDist;
+        const depth = (pts[i].z + pts[j].z + 2) / 4;
+        const op = Math.max(0.12, strength * (0.28 + depth * 0.56));
+        edges.push({
+          x1: pts[i].x,
+          y1: pts[i].y,
+          x2: pts[j].x,
+          y2: pts[j].y,
+          op,
+          isGold: (i + j) % 3 === 0,
+        });
+      }
+    }
+  }
 
-      {/* Coupled Compass Orbitals & Tick-Marked Rings (V1 Signature) */}
-      {showOrbitals && (
-        <g transform={`translate(${hipX}, ${hipY - 155})`}>
-          {/* Outer subtle dotted compass ring */}
-          <g transform={`rotate(${frame * 0.14}) scale(${orbitSpread})`}>
+  const sortedPts = [...pts].sort((a, b) => a.z - b.z);
+  const corePulse = 24 + Math.sin(time * 2.8) * 5 + voiceEnergy * 18;
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        pointerEvents: "none",
+        transform: `scale(${scale})`,
+        transformOrigin: "center center",
+      }}
+    >
+      <svg
+        width="800"
+        height="820"
+        viewBox="0 0 800 820"
+        style={{ overflow: "visible" }}
+      >
+        <defs>
+          <radialGradient id="liamNeuralHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={accent} stopOpacity={0.42 + voiceEnergy * 0.25} />
+            <stop offset="48%" stopColor={accent} stopOpacity={0.14} />
+            <stop offset="100%" stopColor={accent} stopOpacity={0} />
+          </radialGradient>
+          <radialGradient id="liamCoreOrb" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#FCE7A2" stopOpacity={0.98} />
+            <stop offset="55%" stopColor={accent} stopOpacity={0.95} />
+            <stop offset="100%" stopColor={ink} stopOpacity={0.92} />
+          </radialGradient>
+          <filter id="liamNodeGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="4.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        {/* Deep ambient aura */}
+        <circle cx={cx} cy={cy} r={260 + voiceEnergy * 30} fill="url(#liamNeuralHalo)" />
+
+        {/* Orbital telemetry rings */}
+        {showOrbitals && (
+          <g opacity={0.85}>
             <circle
-              cx="0"
-              cy="0"
-              r="348"
+              cx={cx}
+              cy={cy}
+              r={214}
               fill="none"
-              stroke={rimColor}
-              strokeWidth="1.5"
-              strokeDasharray="3 14"
-              opacity={0.28 + heartGlow * 0.22}
+              stroke={accent}
+              strokeWidth={2.0}
+              strokeDasharray="10 14"
+              opacity={0.42}
+              transform={`rotate(${time * 12} ${cx} ${cy})`}
             />
-          </g>
-          {/* Main tick-marked compass ring */}
-          <g transform={`rotate(${frame * 0.24}) scale(${orbitSpread})`}>
             <circle
-              cx="0"
-              cy="0"
-              r="268"
+              cx={cx}
+              cy={cy}
+              r={246}
               fill="none"
-              stroke={rimColor}
-              strokeWidth="1.8"
-              opacity={0.42 + heartGlow * 0.34}
+              stroke={ink}
+              strokeWidth={1.6}
+              opacity={0.18}
             />
-            {Array.from({ length: 24 }, (_, idx) => {
-              const deg = idx * 15;
-              const isMajor = idx % 6 === 0;
-              const tickLen = isMajor ? 22 : 11;
+            {[0, 1, 2].map((idx) => {
+              const r = idx === 1 ? 214 : 246;
+              const angle = time * (0.95 - idx * 0.25) + idx * 2.1;
+              const ox = cx + Math.cos(angle) * r;
+              const oy = cy + Math.sin(angle) * r;
               return (
-                <line
-                  key={idx}
-                  x1="0"
-                  y1={-268}
-                  x2="0"
-                  y2={-268 + tickLen}
-                  stroke={rimColor}
-                  strokeWidth={isMajor ? "2.4" : "1.4"}
-                  opacity={isMajor ? 0.82 : 0.54}
-                  transform={`rotate(${deg})`}
+                <circle
+                  key={`orb-${idx}`}
+                  cx={ox}
+                  cy={oy}
+                  r={idx === 1 ? 8 : 6}
+                  fill={idx % 2 === 0 ? ink : accent}
+                  filter="url(#liamNodeGlow)"
                 />
               );
             })}
-            <polygon
-              points="0,-284 7,-268 -7,-268"
-              fill={rimColor}
-              opacity="0.85"
-            />
-            <polygon
-              points="0,284 7,268 -7,268"
-              fill={rimColor}
-              opacity="0.62"
-            />
           </g>
-          {/* Inner dashed compass ring */}
-          <g transform={`rotate(${-frame * 0.36}) scale(${orbitSpread})`}>
-            <circle
-              cx="0"
-              cy="0"
-              r="168"
-              fill="none"
-              stroke={heartColor}
-              strokeWidth="2.2"
-              strokeDasharray="18 16"
-              opacity={0.45 + heartGlow * 0.35}
+        )}
+
+        {/* Synapse edges */}
+        <g>
+          {edges.map((e, i) => (
+            <line
+              key={`edge-${i}`}
+              x1={e.x1}
+              y1={e.y1}
+              x2={e.x2}
+              y2={e.y2}
+              stroke={e.isGold ? accent : accent2}
+              strokeWidth={e.isGold ? 2.1 : 1.7}
+              strokeOpacity={e.op}
+              strokeLinecap="round"
             />
-          </g>
+          ))}
         </g>
-      )}
 
-      {/* Ground Shadow */}
-      <ellipse
-        cx={hipX}
-        cy={905 + stageY}
-        rx={75 + Math.abs(spineBend)}
-        ry={15}
-        fill={heartColor}
-        opacity={0.16 + heartGlow * 0.18}
-      />
-
-      {/* Sleek Minimalist Legs with Weight Transfer */}
-      <g transform={`translate(${hipX}, ${hipY})`}>
-        <g transform={`rotate(${kneeBend * 0.22 - facingDeg * 0.14})`}>
-          <path
-            d="M-20,-4 L-26,142 L-22,285"
-            fill="none"
-            stroke="#070B14"
-            strokeWidth="22"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M-30,0 L-36,142 L-32,282"
-            fill="none"
-            stroke={rimColor}
-            strokeWidth="1.6"
-            opacity="0.45"
-          />
-        </g>
-        <g transform={`rotate(${-kneeBend * 0.28 - facingDeg * 0.08})`}>
-          <path
-            d="M20,-4 L26,142 L22,285"
-            fill="none"
-            stroke="#070B14"
-            strokeWidth="22"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M30,0 L36,142 L32,282"
-            fill="none"
-            stroke={rimColor}
-            strokeWidth="1.6"
-            opacity="0.45"
-          />
-        </g>
-      </g>
-
-      {/* Hierarchical Upper Body (Spine -> Torso -> Heart -> Arms -> Neck/Head) */}
-      <g
-        transform={`translate(${hipX}, ${hipY}) rotate(${
-          spineBend + facingDeg * 0.22
-        })`}
-      >
-        <path
-          d="M-28,6 C-34,-68 -48,-156 -44,-224 C-42,-246 -20,-256 0,-256 C20,-256 42,-246 44,-224 C48,-156 34,-68 28,6 C16,12 -16,12 -28,6 Z"
-          fill="url(#hmkBodyGradV23)"
-          stroke={rimColor}
-          strokeWidth="2.6"
+        {/* Central glowing core */}
+        <circle
+          cx={cx}
+          cy={cy}
+          r={corePulse * 1.65}
+          fill={accent}
+          opacity={0.22 + voiceEnergy * 0.2}
+        />
+        <circle
+          cx={cx}
+          cy={cy}
+          r={corePulse}
+          fill="url(#liamCoreOrb)"
+          filter="url(#liamNodeGlow)"
         />
 
-        {/* Emotional Heart Core (Always-visible living heartbeat + vocal resonance) */}
-        <g transform="translate(0, -155)">
-          <circle
-            cx="0"
-            cy="0"
-            r={heartRadius * 4.4}
-            fill="url(#hmkHeartGlowV2)"
-          />
-          <circle
-            cx="0"
-            cy="0"
-            r={heartRadius}
-            fill={heartGlow < 0.28 ? "#070C18" : heartColor}
-            fillOpacity={heartGlow < 0.28 ? 0.85 : 0.42 + heartGlow * 0.58}
-            stroke={heartColor}
-            strokeOpacity={0.72 + heartGlow * 0.28}
-            strokeWidth="2.6"
-          />
-          <circle
-            cx="0"
-            cy="0"
-            r={heartRadius * 0.46}
-            fill={isUrgent ? "#FCA5A5" : (trBody.b.emotion === "depressed" || trBody.b.emotion === "numb") ? "#93C5FD" : "#FEF08A"}
-            opacity={Math.max(0.35, heartGlow * 0.95)}
-          />
+        {/* Depth-sorted neural nodes */}
+        <g>
+          {sortedPts.map((p) => {
+            const depthNorm = (p.z + 1) / 2;
+            const nodeR = 5.2 + depthNorm * 8.2;
+            const isGold = p.idx % 4 === 0;
+            return (
+              <g key={`node-${p.idx}`}>
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={nodeR * 1.45}
+                  fill={isGold ? accent : ink}
+                  opacity={0.14 + depthNorm * 0.16}
+                />
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={nodeR}
+                  fill={isGold ? accent : ink}
+                  stroke={isLight ? "#F6F2E9" : "#0B1220"}
+                  strokeWidth={1.8}
+                  opacity={0.48 + depthNorm * 0.52}
+                />
+              </g>
+            );
+          })}
         </g>
-
-        {/* Left Slim Articulated Arm + Hand */}
-        <g transform={`translate(-44, -220) rotate(${leftArmDeg})`}>
-          <path
-            d="M0,0 L-10,112"
-            stroke="#070B14"
-            strokeWidth="19"
-            strokeLinecap="round"
-          />
-          <path
-            d="M-9,6 L-18,110"
-            stroke={rimColor}
-            strokeWidth="1.6"
-            opacity="0.6"
-          />
-          <g transform={`translate(-10, 112) rotate(${leftForearmDeg})`}>
-            <path
-              d="M0,0 L6,102"
-              stroke="#070B14"
-              strokeWidth="15"
-              strokeLinecap="round"
-            />
-            <path
-              d="M-7,6 L-2,98"
-              stroke={rimColor}
-              strokeWidth="1.4"
-              opacity="0.55"
-            />
-            <g transform="translate(6, 105)">
-              <HandSilhouette pose={handPose} side="left" rimColor={rimColor} />
-            </g>
-          </g>
-        </g>
-
-        {/* Right Slim Articulated Arm + Hand */}
-        <g transform={`translate(44, -220) rotate(${rightArmDeg})`}>
-          <path
-            d="M0,0 L10,112"
-            stroke="#070B14"
-            strokeWidth="19"
-            strokeLinecap="round"
-          />
-          <path
-            d="M9,6 L18,110"
-            stroke={rimColor}
-            strokeWidth="1.6"
-            opacity="0.6"
-          />
-          <g transform={`translate(10, 112) rotate(${rightForearmDeg})`}>
-            <path
-              d="M0,0 L-6,102"
-              stroke="#070B14"
-              strokeWidth="15"
-              strokeLinecap="round"
-            />
-            <path
-              d="M7,6 L2,98"
-              stroke={rimColor}
-              strokeWidth="1.4"
-              opacity="0.55"
-            />
-            <g transform="translate(-6, 105)">
-              <HandSilhouette
-                pose={handPose}
-                side="right"
-                rimColor={rimColor}
-              />
-            </g>
-          </g>
-        </g>
-
-        {/* Neck & Sculpted Head with Luminous Brow + Interactive Gaze Pupils */}
-        <g transform={`translate(${facingDeg * 0.45}, -262) rotate(${headPitch})`}>
-          <rect x="-12" y="-22" width="24" height="32" rx="10" fill="#070B14" />
-          <path
-            d="M0,-120 C35,-120 50,-92 48,-55 C46,-24 27,2 0,4 C-27,2 -46,-24 -48,-55 C-50,-92 -35,-120 0,-120 Z"
-            fill="url(#hmkBodyGradV23)"
-            stroke={rimColor}
-            strokeWidth="2.4"
-          />
-
-          {/* Luminous Brow + Slim Eyes + Tracking Pupils */}
-          <g transform={`translate(${facingDeg * 0.55 + gazeX * 0.5}, ${-60 + gazeY * 0.5})`}>
-            <line
-              x1="-28"
-              y1={-12 + browLift}
-              x2="-7"
-              y2={-12 + browLift + browTilt * 0.42}
-              stroke={rimColor}
-              strokeWidth="3.5"
-              strokeLinecap="round"
-            />
-            <line
-              x1="7"
-              y1={-12 + browLift + browTilt * 0.42}
-              x2="28"
-              y2={-12 + browLift}
-              stroke={rimColor}
-              strokeWidth="3.5"
-              strokeLinecap="round"
-            />
-
-            {/* Left Eye + Tracking Pupil */}
-            <ellipse
-              cx="-16"
-              cy="4"
-              rx="8.4"
-              ry={3.4 * eyeAperture}
-              fill={eyeColor}
-              opacity={0.86}
-            />
-            <ellipse
-              cx={-16 + pupilOffsetX}
-              cy={4 + pupilOffsetY}
-              rx="2.8"
-              ry={Math.max(0.8, 2.4 * eyeAperture)}
-              fill="#05070B"
-              opacity={0.92}
-            />
-
-            {/* Right Eye + Tracking Pupil */}
-            <ellipse
-              cx="16"
-              cy="4"
-              rx="8.4"
-              ry={3.4 * eyeAperture}
-              fill={eyeColor}
-              opacity={0.86}
-            />
-            <ellipse
-              cx={16 + pupilOffsetX}
-              cy={4 + pupilOffsetY}
-              rx="2.8"
-              ry={Math.max(0.8, 2.4 * eyeAperture)}
-              fill="#05070B"
-              opacity={0.92}
-            />
-          </g>
-        </g>
-      </g>
-    </svg>
+      </svg>
+    </div>
   );
 };
 
-/**
- * V2.9 Exact Heart Stage Coordinates:
- * Computes the exact (x, y) center of the actor's glowing heart in 1080x1920 stage space
- * so props like TactileHeartTether lock pixel-accurately to the heart on every frame.
- */
 export function getActorHeartPosition(
   frame: number,
   keyframes: ActorV2Keyframe[],
-  audioEnvelope?: number[],
+  _audioEnvelope?: number[],
   containerLeft = 140,
   containerTop = 410
 ): { x: number; y: number } {
-  const voiceEnergy = audioEnvelope
-    ? Math.max(0, Math.min(1, audioEnvelope[frame] ?? 0))
-    : 0;
-  const trBody = getTransition(frame, keyframes, 0, 26, true);
-  const pA = PRESETS[trBody.a.emotion];
-  const pB = PRESETS[trBody.b.emotion];
-
-  const stageX = lerp(trBody.a.stageX ?? 0, trBody.b.stageX ?? 0, trBody.t);
-  const stageY = lerp(trBody.a.stageY ?? 0, trBody.b.stageY ?? 0, trBody.t);
-  const facingDeg = lerp(trBody.a.facingDeg ?? 0, trBody.b.facingDeg ?? 0, trBody.t);
-  const weightShiftX = facingDeg * 0.42;
-
-  const stepBob =
-    Math.abs(Math.sin(frame * 0.14)) *
-    (Math.abs((trBody.b.stageX ?? 0) - (trBody.a.stageX ?? 0)) > 20 &&
-    trBody.rawT > 0.05 &&
-    trBody.rawT < 0.95
-      ? 8
-      : 0);
-
-  const breath = Math.sin(frame * 0.085) * (3.4 + voiceEnergy * 1.4);
-  const spineBend = lerp(
-    trBody.a.spineBendDeg ?? pA.spineBendDeg,
-    trBody.b.spineBendDeg ?? pB.spineBendDeg,
-    trBody.t
-  );
-  const chestDropY = lerp(pA.chestDropY, pB.chestDropY, trBody.t) + breath - stepBob;
-
-  const tremorAmp = lerp(pA.tremorAmp, pB.tremorAmp, trBody.rawT);
-  const tremorX = Math.sin(frame * 2.3) * tremorAmp;
-  const palpitationBounceY = getPalpitationBounceY(frame, trBody.a.emotion, trBody.b.emotion, trBody.rawT);
-  const tremorY = Math.cos(frame * 2.7) * (tremorAmp * 0.72) + palpitationBounceY;
-
-  const hipX = 400 + stageX + weightShiftX + tremorX;
-  const hipY = 610 + stageY + chestDropY * 0.35 + tremorY;
-
-  const theta = ((spineBend + facingDeg * 0.22) * Math.PI) / 180;
-  const heartLocalX = hipX + 155 * Math.sin(theta);
-  const heartLocalY = hipY - 155 * Math.cos(theta);
-
+  const active = getActiveKeyframe(frame, keyframes);
+  const stageX = active.stageX ?? 0;
+  const stageY = active.stageY ?? 0;
   return {
-    x: containerLeft + heartLocalX,
-    y: containerTop + heartLocalY,
+    x: containerLeft + 400 + stageX * 0.25,
+    y: containerTop + 370 + stageY * 0.25,
   };
 }
