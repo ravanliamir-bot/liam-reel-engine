@@ -1,5 +1,6 @@
 import type { HmkVisualSymbol } from "./HmkVisualMetaphor";
 import type { HmkEmotionCategory } from "./hmkMotionConfig";
+import type { LiamPopupConfig } from "./LiamDataVisuals";
 
 export interface HmkScriptBeat {
   id: "hook" | "sign1" | "sign2" | "sign3" | "reframe";
@@ -13,6 +14,7 @@ export interface HmkScriptBeat {
   sfx: string;
   visualSymbol: HmkVisualSymbol;
   voiceDirection?: string;
+  popup?: LiamPopupConfig;
 }
 
 export const HMK_LOCKED_SCRIPT: {
@@ -43,6 +45,13 @@ export const HMK_LOCKED_SCRIPT: {
       sfx: "impact",
       visualSymbol: "spark",
       voiceDirection: "deep grounded slightly raspy adult male Tehran Persian clinical voice, serious and characterful, natural spoken cadence with deliberate pauses",
+      popup: {
+        kind: "kpi",
+        kpiValue: 0,
+        kpiSuffix: "",
+        kpiCaption: "فشار مجاز هنگام چراغ قرمز",
+        sourceLabel: "TrafficLightsFinalColor (2011)",
+      },
     },
     {
       id: "sign1",
@@ -56,6 +65,14 @@ export const HMK_LOCKED_SCRIPT: {
       sfx: "whoosh",
       visualSymbol: "shield",
       voiceDirection: "deep grounded slightly raspy adult male Tehran Persian clinical voice, serious and characterful, natural spoken cadence with deliberate pauses",
+      popup: {
+        kind: "split",
+        leftTitle: "چراغ قرمز • توقف فشار",
+        leftPoints: ["دید مه آلود یا تاری دید", "سختی شنیدن و گسست", "عقب نشینی فوری"],
+        rightTitle: "چراغ سبز • ادامه کار",
+        rightPoints: ["اضطراب در عضلات مخطط", "ذهن شفاف و روشن", "بررسی ایمن هیجان"],
+        sourceLabel: "Roadmap Josette",
+      },
     },
     {
       id: "sign2",
@@ -69,19 +86,37 @@ export const HMK_LOCKED_SCRIPT: {
       sfx: "tick",
       visualSymbol: "anchor",
       voiceDirection: "deep grounded slightly raspy adult male Tehran Persian clinical voice, serious and characterful, natural spoken cadence with deliberate pauses",
+      popup: {
+        kind: "bar",
+        subtitle: "مقایسه نتایج مصرف مواد و اشتغال",
+        data: [
+          { label: "پاکی ۶ ماهه در درمان معمولی", value: 17.6, suffix: "%", highlight: false },
+          { label: "پاکی ۶ ماهه در ISTDP", value: 48.8, suffix: "%", highlight: false },
+          { label: "اشتغال پس از درمان (n=155)", value: 88, suffix: "%", highlight: true },
+        ],
+        sourceLabel: "Frederickson (2018) • Cornelissen (2014)",
+      },
     },
     {
       id: "sign3",
       startSec: 36,
       endSec: 46,
-      title: "شواهد پژوهشی نسخه درجه بندی شده",
-      subtitle: "اختلالات شخصیت • مصرف مواد • سایکوتیک",
+      title: "روند اشتغال در اختلالات شخصیت",
+      subtitle: "۱۱ مطالعه (۷ کارآزمایی) • صرفه جویی ۱۰٬۱۴۸ تا ۸۰٬۴۰۰ دلار",
       voText: "همین تنظیم دقیق باعث شده حتی در بیماران پیچیده تر نتیجه واقعی بگیریم. از یازده مطالعه روی اختلالات شخصیت و بالا رفتن نرخ اشتغال، تا کاهش شدید ترک درمان و افزایش پاکی در مصرف مواد.",
       emotion: "calm",
       intensity: 0.88,
       sfx: "impact",
       visualSymbol: "unlocked_gate",
       voiceDirection: "deep grounded slightly raspy adult male Tehran Persian clinical voice, serious and characterful, natural spoken cadence with deliberate pauses",
+      popup: {
+        kind: "line",
+        data: [
+          { label: "قبل از درمان", value: 39, suffix: "%" },
+          { label: "پس از درمان", value: 88, suffix: "%" },
+        ],
+        sourceLabel: "Cornelissen (2014), n=155",
+      },
     },
     {
       id: "reframe",
@@ -95,6 +130,11 @@ export const HMK_LOCKED_SCRIPT: {
       sfx: "chime",
       visualSymbol: "unlocked_gate",
       voiceDirection: "deep grounded slightly raspy adult male Tehran Persian clinical voice, serious and characterful, natural spoken cadence with deliberate pauses",
+      popup: {
+        kind: "cta",
+        ctaButtonLabel: "سیو + کامنت",
+        ctaSubtext: "بدون لینک خام در کپشن",
+      },
     },
   ],
 };
