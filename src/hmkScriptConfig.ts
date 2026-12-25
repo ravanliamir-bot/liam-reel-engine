@@ -67,7 +67,7 @@ export const HMK_LOCKED_SCRIPT: {
       emotion: "insight",
       intensity: 0.88,
       sfx: "tick",
-      visualSymbol: "compass",
+      visualSymbol: "anchor",
       voiceDirection: "steady mid-register adult male Tehran voice, authoritative, calm and clear",
     },
     {
