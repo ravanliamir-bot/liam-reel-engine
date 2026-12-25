@@ -1,4 +1,4 @@
-import { HMK_THEME } from "./hmkThemeConfig";
+import { HMK_THEME, LIAM_CHARACTER_MODEL } from "./hmkThemeConfig";
 import React from "react";
 import { Easing, interpolate, useCurrentFrame } from "remotion";
 
@@ -512,6 +512,124 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
       : "#F8FAFC";
   const pupilOffsetX = Math.max(-3.6, Math.min(3.6, gazeX * 0.36));
   const pupilOffsetY = Math.max(-1.8, Math.min(1.8, gazeY * 0.24));
+
+  // Liam Visual Identity — Model C: Neural Core (هسته عصبی)
+  if (LIAM_CHARACTER_MODEL === "C") {
+    const coreX = hipX;
+    const coreY = hipY - 155;
+    const corePulse = 1 + Math.sin(frame * 0.09) * 0.1 + voiceEnergy * 0.18;
+    const rotOuter = frame * 0.32;
+    const rotA = 32 + frame * 0.22;
+    const rotB = -32 - frame * 0.22;
+    const rOuter = 205 * orbitSpread;
+    const rMidX = 168 * orbitSpread;
+    const rMidY = 78 * orbitSpread;
+    const rShell = 72 * (1 + voiceEnergy * 0.08);
+    const coreR = Math.max(24, 34 * corePulse);
+    const strokeW = Math.max(1.2, HMK_THEME.charStrokeWidth);
+
+    return (
+      <svg
+        width={800}
+        height={1020}
+        viewBox="0 0 800 1020"
+        style={{
+          transform: `scale(${scale})`,
+          transformOrigin: "50% 50%",
+          overflow: "visible",
+        }}
+      >
+        <defs>
+          <radialGradient id="liamNeuralGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={heartColor} stopOpacity={Math.min(1, heartGlow * 1.1)} />
+            <stop offset="42%" stopColor={heartColor} stopOpacity={heartGlow * 0.6} />
+            <stop offset="100%" stopColor={heartColor} stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <g transform={`translate(${coreX}, ${coreY})`}>
+          {showOrbitals && (
+            <>
+              <circle
+                r={rOuter}
+                fill="none"
+                stroke={HMK_THEME.charStroke}
+                strokeOpacity={0.22}
+                strokeWidth={Math.max(1.1, strokeW * 0.6)}
+                strokeDasharray="10 14"
+                transform={`rotate(${rotOuter})`}
+              />
+              <circle
+                cx={rOuter}
+                cy={0}
+                r={8}
+                fill={heartColor}
+                opacity={0.9}
+                transform={`rotate(${rotOuter})`}
+              />
+              <circle
+                cx={-rOuter}
+                cy={0}
+                r={5.5}
+                fill={HMK_THEME.charStroke}
+                opacity={0.72}
+                transform={`rotate(${rotOuter})`}
+              />
+            </>
+          )}
+          <ellipse
+            rx={rMidX}
+            ry={rMidY}
+            fill="none"
+            stroke={HMK_THEME.charStroke}
+            strokeOpacity={0.48}
+            strokeWidth={strokeW * 0.85}
+            transform={`rotate(${rotA})`}
+          />
+          <ellipse
+            rx={rMidX}
+            ry={rMidY}
+            fill="none"
+            stroke={heartColor}
+            strokeOpacity={0.72}
+            strokeWidth={strokeW * 0.9}
+            transform={`rotate(${rotB})`}
+          />
+          <circle
+            cx={-rMidX}
+            cy={0}
+            r={6.5}
+            fill={HMK_THEME.charStroke}
+            opacity={0.92}
+            transform={`rotate(${rotA})`}
+          />
+          <circle
+            cx={rMidX}
+            cy={0}
+            r={7}
+            fill={heartColor}
+            opacity={0.95}
+            transform={`rotate(${rotB})`}
+          />
+          <circle
+            r={rShell * 1.9}
+            fill="url(#liamNeuralGlow)"
+            opacity={Math.min(1, heartGlow + voiceEnergy * 0.25)}
+          />
+          <circle
+            r={rShell}
+            fill={HMK_THEME.charFill}
+            stroke={HMK_THEME.charStroke}
+            strokeWidth={strokeW * 1.15}
+          />
+          <circle
+            r={coreR}
+            fill={heartColor}
+            opacity={Math.min(1, Math.max(0.28, heartGlow + voiceEnergy * 0.2))}
+          />
+        </g>
+      </svg>
+    );
+  }
 
   return (
     <svg
