@@ -564,12 +564,10 @@ export const Ep21_SaviorComplex: React.FC<Ep21Props> = ({ alignedData }) => {
         <div
           style={{
             position: "absolute",
-            left: 0,
-            right: 0,
+            left: 200,
             top: HMK_THEME.ch.y - 30,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
+            width: 680,
+            height: 500,
             transform: `translate3d(${beatShiftX.toFixed(1)}px, ${beatShiftY.toFixed(1)}px, 0) scale(${(HMK_THEME.charScale * hookPulse * beatScaleBoost).toFixed(4)})`,
             transformOrigin: "center center",
             pointerEvents: "none",
