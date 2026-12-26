@@ -103,7 +103,6 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
     textAlign: "center",
     opacity: enter,
     transform: `translateY(${(1 - enter) * 22}px) scale(${0.97 + enter * 0.03})`,
-    backdropFilter: "blur(10px)",
     boxSizing: "border-box",
   };
 
