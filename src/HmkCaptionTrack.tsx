@@ -148,7 +148,7 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
           const color = weight > 0.12
             ? HMK_THEME.cardAccent
             : isSpoken
-            ? '#F8FAFC'
+            ? (HMK_THEME.isLightTheme ? '#0F1E3A' : '#F8FAFC')
             : 'rgba(226, 232, 240, 0.48)';
           const glowAlpha = Math.min(0.95, (0.48 + voiceEnergy * 0.44) * weight);
 
