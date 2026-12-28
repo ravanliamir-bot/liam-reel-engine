@@ -1,4 +1,5 @@
 import { HMK_THEME } from "./hmkThemeConfig";
+import { getLiamVisualVariant } from "./liamVisualVariant";
 import React from "react";
 import { useCurrentFrame } from "remotion";
 
@@ -60,6 +61,8 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
 }) => {
   const frame = useCurrentFrame();
   const time = frame / 30;
+  const variant = getLiamVisualVariant();
+  const sv = variant.sphere;
   const voiceEnergy = audioEnvelope
     ? Math.max(0, Math.min(1, audioEnvelope[frame] ?? 0))
     : 0;
@@ -68,34 +71,38 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   const clampedStageX = Math.max(-32, Math.min(32, (active.stageX ?? 0) * 0.14));
   const clampedStageY = Math.max(-20, Math.min(20, (active.stageY ?? 0) * 0.10));
 
-  // Lively continuous Lissajous travel strictly bounded inside 800x570 SVG viewBox
-  // (which sits centered inside 1080x1920 with 200px left/right margins).
-  const driftX = Math.sin(time * 0.55) * 62 + Math.sin(time * 0.23) * 18;
-  const driftY = Math.sin(time * 0.42 + 0.9) * 32 + Math.cos(time * 0.78) * 10;
+  // Per-episode seeded Lissajous travel strictly bounded inside 800x570 SVG viewBox
+  const driftX =
+    Math.sin(time * 0.55 + sv.phaseX) * sv.driftAmpX +
+    Math.sin(time * 0.23 + sv.phaseY) * 18;
+  const driftY =
+    Math.sin(time * 0.42 + sv.phaseY) * sv.driftAmpY +
+    Math.cos(time * 0.78 + sv.phaseX) * 10;
   const cx = Math.max(255, Math.min(545, 400 + clampedStageX + driftX));
   const cy = Math.max(205, Math.min(365, 285 + clampedStageY + driftY));
 
   const isLight = HMK_THEME.isLightTheme ?? true;
   const ink = isLight ? "#0F1E3A" : "#F3EFE6";
-  const accent = HMK_THEME.heartColor || "#B0892F";
+  const accent = isLight ? variant.accentHex : (HMK_THEME.heartColor || "#B0892F");
   const accent2 = isLight ? "#1D3557" : "#60A5FA";
 
-  // Breathing scale pulse + radial gather/disperse expansion
-  const N = 30;
-  const safeScale = Math.min(1.0, Math.max(0.75, scale));
+  const N = sv.nodeCount;
+  const safeScale = Math.min(1.06, Math.max(0.75, scale * sv.baseScale));
   const breathScale =
     0.92 +
-    Math.sin(time * 0.85) * 0.13 +
-    Math.cos(time * 0.37) * 0.05 +
+    Math.sin(time * 0.85 + sv.phaseX * 0.5) * 0.13 +
+    Math.cos(time * 0.37 + sv.phaseY * 0.5) * 0.05 +
     voiceEnergy * 0.09;
   const expandWave =
     1.0 +
-    Math.sin(time * 0.68) * 0.22 +
+    Math.sin(time * 0.68 + sv.phaseY) * 0.22 +
     voiceEnergy * 0.10 +
     ((active.orbitSpread ?? 1) - 1) * 0.12;
   const baseR = 96 * breathScale;
-  const tilt = 0.36 + Math.sin(time * 0.52) * 0.20;
-  const yaw = time * 0.68 + Math.sin(time * 0.28) * 0.35;
+  const tilt = 0.36 + Math.sin(time * 0.52 + sv.phaseX) * 0.22;
+  const yaw =
+    sv.yawDir * (time * sv.yawSpeed) +
+    Math.sin(time * 0.28 + sv.phaseY) * 0.35;
 
   const pts: Array<{ x: number; y: number; z: number; idx: number }> = [];
   for (let i = 0; i < N; i++) {
@@ -107,8 +114,8 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
     const ry = y * Math.cos(tilt) - z * Math.sin(tilt);
     const rz = y * Math.sin(tilt) + z * Math.cos(tilt);
     const persp = 1 + rz * 0.14;
-    // Per-node subtle radial scatter so the sphere gathers tightly and opens organically
-    const nodeScatter = expandWave * (1 + Math.sin(time * 1.45 + i * 0.55) * 0.08);
+    const nodeScatter =
+      expandWave * (1 + Math.sin(time * 1.45 + i * 0.55 + sv.phaseX) * 0.08);
     pts.push({
       x: cx + x * baseR * nodeScatter * persp,
       y: cy + ry * baseR * nodeScatter * persp,
@@ -134,14 +141,16 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
           x2: pts[j].x,
           y2: pts[j].y,
           op,
-          isGold: (i + j) % 3 === 0,
+          isGold: (i + j) % sv.goldMod === 0,
         });
       }
     }
   }
 
   const sortedPts = [...pts].sort((a, b) => a.z - b.z);
-  const corePulse = (16 + Math.sin(time * 2.6) * 4.5 + voiceEnergy * 11) * (0.88 + breathScale * 0.16);
+  const corePulse =
+    (16 + Math.sin(time * 2.6 + sv.phaseX) * 4.5 + voiceEnergy * 11) *
+    (0.88 + breathScale * 0.16);
   const innerOrbitR = Math.min(168, 126 * breathScale * (0.96 + (expandWave - 1) * 0.35));
   const outerOrbitR = Math.min(192, 148 * breathScale * (0.98 + (expandWave - 1) * 0.35));
 
@@ -199,9 +208,9 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
               fill="none"
               stroke={accent}
               strokeWidth={2.0}
-              strokeDasharray="9 12"
+              strokeDasharray={sv.orbitDashInner}
               opacity={0.5}
-              transform={`rotate(${time * 18} ${cx} ${cy})`}
+              transform={`rotate(${sv.yawDir * time * 18} ${cx} ${cy})`}
             />
             <circle
               cx={cx}
@@ -210,19 +219,22 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
               fill="none"
               stroke={ink}
               strokeWidth={1.6}
-              strokeDasharray="4 10"
+              strokeDasharray={sv.orbitDashOuter}
               opacity={0.24}
-              transform={`rotate(${-time * 10} ${cx} ${cy})`}
+              transform={`rotate(${-sv.yawDir * time * 10} ${cx} ${cy})`}
             />
-            {[0, 1, 2].map((idx) => {
-              const r = idx === 1 ? innerOrbitR : outerOrbitR;
-              const angle = time * (1.2 - idx * 0.28) + idx * 2.1;
+            {Array.from({ length: sv.orbitDotCount }, (_, idx) => {
+              const r = idx % 2 === 1 ? innerOrbitR : outerOrbitR;
+              const angle =
+                sv.yawDir * time * (1.2 - idx * 0.24) +
+                sv.phaseX +
+                idx * ((Math.PI * 2) / sv.orbitDotCount);
               return (
                 <circle
                   key={`orb-${idx}`}
                   cx={cx + Math.cos(angle) * r}
                   cy={cy + Math.sin(angle) * r}
-                  r={idx === 1 ? 7.5 : 5.5}
+                  r={idx % 2 === 1 ? 7.5 : 5.5}
                   fill={idx % 2 === 0 ? ink : accent}
                   filter="url(#liamNodeGlow)"
                 />
@@ -266,7 +278,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
           {sortedPts.map((p) => {
             const depthNorm = (p.z + 1) / 2;
             const nodeR = (4.2 + depthNorm * 6.5) * (0.92 + breathScale * 0.12);
-            const isGold = p.idx % 4 === 0;
+            const isGold = p.idx % sv.goldMod === 0;
             return (
               <g key={`node-${p.idx}`}>
                 <circle
@@ -302,11 +314,17 @@ export function getActorHeartPosition(
   containerTop = 410
 ): { x: number; y: number } {
   const time = frame / 30;
+  const variant = getLiamVisualVariant();
+  const sv = variant.sphere;
   const active = getActiveKeyframe(frame, keyframes);
   const clampedStageX = Math.max(-32, Math.min(32, (active.stageX ?? 0) * 0.14));
   const clampedStageY = Math.max(-20, Math.min(20, (active.stageY ?? 0) * 0.10));
-  const driftX = Math.sin(time * 0.55) * 62 + Math.sin(time * 0.23) * 18;
-  const driftY = Math.sin(time * 0.42 + 0.9) * 32 + Math.cos(time * 0.78) * 10;
+  const driftX =
+    Math.sin(time * 0.55 + sv.phaseX) * sv.driftAmpX +
+    Math.sin(time * 0.23 + sv.phaseY) * 18;
+  const driftY =
+    Math.sin(time * 0.42 + sv.phaseY) * sv.driftAmpY +
+    Math.cos(time * 0.78 + sv.phaseX) * 10;
   const cx = Math.max(255, Math.min(545, 400 + clampedStageX + driftX));
   const cy = Math.max(205, Math.min(365, 285 + clampedStageY + driftY));
   return {
