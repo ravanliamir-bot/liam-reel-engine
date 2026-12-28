@@ -1,12 +1,11 @@
 import { HMK_MOTION } from "./hmkMotionConfig";
 import { HMK_THEME, hexToRgbString } from "./hmkThemeConfig";
+import { getLiamVisualVariant } from "./liamVisualVariant";
 import React from "react";
 import {
   AbsoluteFill,
   Easing,
-  Img,
   interpolate,
-  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
@@ -23,17 +22,12 @@ export interface CameraCut {
   panYFrom?: number;
   panYTo?: number;
   tiltDeg?: number;
-  glassWallGap?: number; // px from center; omit or >= 700 for clean open void
-  blurBackdropPx?: number; // V2.5/2.6 shallow Depth-of-Field blur on compass/backdrop
-  hardCut?: boolean; // V2.5/2.6 instant snap cut (no easing)
+  glassWallGap?: number;
+  blurBackdropPx?: number;
+  hardCut?: boolean;
 }
 
-/**
- * Narrative Cinematography Presets (Story-Driven Camera Grammar V2.6):
- * Every camera move must serve the psychological beat, never random zoom.
- */
 export const NARRATIVE_CAMERA = {
-  /** 0-3s Hook: Steady intimate lock on heart & brow in dark void with soft DOF */
   hookLock: (startFrame: number, endFrame: number): CameraCut => ({
     startFrame,
     endFrame,
@@ -44,7 +38,6 @@ export const NARRATIVE_CAMERA = {
     tiltDeg: 0,
     blurBackdropPx: 1.6,
   }),
-  /** Downcast / Depressed: Slow downward weight & subtle isolation push */
   downcastWeight: (startFrame: number, endFrame: number): CameraCut => ({
     startFrame,
     endFrame,
@@ -55,7 +48,6 @@ export const NARRATIVE_CAMERA = {
     tiltDeg: 0.6,
     blurBackdropPx: 1.2,
   }),
-  /** V2.6 Over-the-Shoulder toward Corner Prop: frames actor + external prop together */
   overShoulderProp: (
     startFrame: number,
     endFrame: number,
@@ -72,7 +64,6 @@ export const NARRATIVE_CAMERA = {
     tiltDeg: propSide === "right" ? 0.7 : -0.7,
     blurBackdropPx: 3.6,
   }),
-  /** Anxious / Pressure: Claustrophobic tight punch-in with Dutch tilt + shallow DOF */
   claustrophobicPressure: (startFrame: number, endFrame: number): CameraCut => ({
     startFrame,
     endFrame,
@@ -83,7 +74,6 @@ export const NARRATIVE_CAMERA = {
     tiltDeg: -1.4,
     blurBackdropPx: 3.2,
   }),
-  /** Explaining / Reframing: Medium horizontal pan tracking actor turn & hand gestures */
   explainingPan: (startFrame: number, endFrame: number, dir: 1 | -1 = 1): CameraCut => ({
     startFrame,
     endFrame,
@@ -96,7 +86,6 @@ export const NARRATIVE_CAMERA = {
     tiltDeg: 0.4 * dir,
     blurBackdropPx: 1.0,
   }),
-  /** Clarity / Release: Wide pull-back opening negative space around the actor */
   clarityRelease: (startFrame: number, endFrame: number): CameraCut => ({
     startFrame,
     endFrame,
@@ -110,7 +99,6 @@ export const NARRATIVE_CAMERA = {
     glassWallGap: 800,
     blurBackdropPx: 0,
   }),
-  /** V2.6 Low-Angle Release: Heroic grounded upward framing for moments of boundary/power */
   lowAngleRelease: (startFrame: number, endFrame: number): CameraCut => ({
     startFrame,
     endFrame,
@@ -129,9 +117,8 @@ export const NARRATIVE_CAMERA = {
 export interface HmkSceneStageV2Props {
   cameraCuts: CameraCut[];
   actorKeyframes: ActorV2Keyframe[];
-  /** V3.0 default 'gentle_drift' removes sudden camera zooms/jumps on the character */
   cameraMode?: "locked" | "gentle_drift" | "cuts";
-  backgroundLayer?: React.ReactNode; // For Depth-Layered Text behind actor
+  backgroundLayer?: React.ReactNode;
   showCompassBackdrop?: boolean;
   children?: React.ReactNode;
 }
@@ -140,41 +127,13 @@ const LIGHT_MAP: Record<
   ActorEmotion,
   { eventRgb: string; eventOpacity: number; ambientRgb: string }
 > = {
-  neutral: {
-    eventRgb: "245, 158, 11", // V2.6: Warm candle-yellow environmental reflection
-    eventOpacity: 0.24,
-    ambientRgb: "22, 16, 10",
-  },
-  depressed: {
-    eventRgb: "37, 99, 235", // Deep emotional blue (ONLY for genuine depression)
-    eventOpacity: 0.22,
-    ambientRgb: "8, 18, 44",
-  },
-  numb: {
-    eventRgb: "14, 165, 233", // Frost cyan-blue
-    eventOpacity: 0.15,
-    ambientRgb: "6, 15, 32",
-  },
-  anxious: {
-    eventRgb: "239, 68, 68", // Anxiety = Rich Crimson Wash
-    eventOpacity: 0.56,
-    ambientRgb: "56, 16, 20",
-  },
-  angry: {
-    eventRgb: "220, 38, 38", // Anger = Deep Red
-    eventOpacity: 0.5,
-    ambientRgb: "42, 10, 14",
-  },
-  explaining: {
-    eventRgb: "251, 191, 36", // Explaining/Understanding = Warm Yellow/Gold
-    eventOpacity: 0.44,
-    ambientRgb: "40, 30, 12",
-  },
-  clarity: {
-    eventRgb: "251, 191, 36", // Calm & Clarity = Bright Yellow/Gold
-    eventOpacity: 0.56,
-    ambientRgb: "48, 36, 14",
-  },
+  neutral: { eventRgb: "245, 158, 11", eventOpacity: 0.24, ambientRgb: "22, 16, 10" },
+  depressed: { eventRgb: "37, 99, 235", eventOpacity: 0.22, ambientRgb: "8, 18, 44" },
+  numb: { eventRgb: "14, 165, 233", eventOpacity: 0.15, ambientRgb: "6, 15, 32" },
+  anxious: { eventRgb: "239, 68, 68", eventOpacity: 0.56, ambientRgb: "56, 16, 20" },
+  angry: { eventRgb: "220, 38, 38", eventOpacity: 0.5, ambientRgb: "42, 10, 14" },
+  explaining: { eventRgb: "251, 191, 36", eventOpacity: 0.44, ambientRgb: "40, 30, 12" },
+  clarity: { eventRgb: "251, 191, 36", eventOpacity: 0.56, ambientRgb: "48, 36, 14" },
 };
 
 function getEmotion(frame: number, keyframes: ActorV2Keyframe[]): ActorEmotion {
@@ -186,16 +145,13 @@ function getEmotion(frame: number, keyframes: ActorV2Keyframe[]): ActorEmotion {
   return active;
 }
 
-const PARTICLES = Array.from({ length: 22 }, (_, i) => ({
-  id: i,
-  x: ((i * 179 + 41) % 980) + 50,
-  y: ((i * 293 + 73) % 1720) + 100,
-  size: i < 14 ? 1.8 + (i % 3) * 0.9 : 3.2 + (i % 3) * 1.1,
-  speedY: 0.28 + (i % 6) * 0.16,
-  phase: i * 0.67,
-  isSpark: i >= 14,
-}));
 const COMPASS_TICKS = Array.from({ length: 24 }, (_, i) => i * 15);
+const CONSTELLATION_NODES = Array.from({ length: 14 }, (_, i) => ({
+  id: i,
+  x: Math.cos(i * 1.73) * (160 + (i % 4) * 95),
+  y: Math.sin(i * 2.11) * (160 + (i % 3) * 110),
+  r: 2.5 + (i % 3) * 1.4,
+}));
 
 export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
   cameraCuts,
@@ -207,8 +163,26 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
+  const variant = getLiamVisualVariant();
   const emotion = getEmotion(frame, actorKeyframes);
   const light = LIGHT_MAP[emotion];
+
+  const isLight = HMK_THEME.isLightTheme ?? true;
+  const effectiveGlow = isLight ? variant.glowHex : HMK_THEME.glowColor;
+  const effectiveAccent = isLight ? variant.accentHex : HMK_THEME.cardAccent;
+
+  const particles = React.useMemo(
+    () =>
+      Array.from({ length: 26 }, (_, i) => ({
+        id: i,
+        x: ((i * 179 + variant.particleSeed * 7 + 41) % 980) + 50,
+        y: ((i * 293 + variant.particleSeed * 13 + 73) % 1720) + 100,
+        size: i < 16 ? 1.8 + ((i + variant.particleSeed) % 3) * 0.9 : 3.2 + ((i + variant.particleSeed) % 3) * 1.1,
+        speedY: 0.28 + ((i + variant.particleSeed) % 6) * 0.16,
+        phase: i * 0.67 + (variant.particleSeed % 17) * 0.2,
+      })),
+    [variant.particleSeed]
+  );
 
   const cut =
     cameraCuts.find((c) => frame >= c.startFrame && frame < c.endFrame) ??
@@ -227,7 +201,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
     cameraMode === "locked"
       ? 1
       : cameraMode === "gentle_drift"
-      ? interpolate(frame, [0, Math.max(1, durationInFrames - 1)], [1.0, 1.02], {
+      ? interpolate(frame, [0, Math.max(1, durationInFrames - 1)], [1.0, 1.028], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })
@@ -235,11 +209,11 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
   const panX =
     cameraMode === "cuts"
       ? (cut.panXFrom ?? 0) + ((cut.panXTo ?? 0) - (cut.panXFrom ?? 0)) * t
-      : 0;
+      : variant.cameraDriftDirX * Math.sin(frame / 95) * 9;
   const panY =
     cameraMode === "cuts"
       ? (cut.panYFrom ?? 0) + ((cut.panYTo ?? 0) - (cut.panYFrom ?? 0)) * t
-      : 0;
+      : variant.cameraDriftDirY * Math.cos(frame / 110) * 6;
   const tilt = cameraMode === "cuts" ? cut.tiltDeg ?? 0 : 0;
   const backdropBlur = cut.blurBackdropPx ?? 0;
 
@@ -249,7 +223,6 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
   const wallOpacity =
     emotion === "clarity" ? 0.14 : emotion === "anxious" || emotion === "angry" ? 0.56 : 0.3;
 
-  // V2.6 Organic candle flicker & emotional pulse synced with heart
   const candleNoise = noise2D("hmk-candle", frame * 0.022, 0);
   const candleMicro = noise2D("hmk-candle-micro", frame * 0.065, 1.7);
   const candleWave = 0.58 + 0.24 * candleNoise + 0.10 * candleMicro;
@@ -258,17 +231,12 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
       ? 0.09 * Math.sin(frame * 0.55)
       : (candleWave - 0.58) * 0.22;
 
-  // V2.8 Brand Hook Signature: 0-2.5s subtle compass iris alignment
-  const hookSigRot = interpolate(frame, [0, 75], [14, 0], {
+  const hookSigRot = interpolate(frame, [0, 75], [14 * variant.bgRotDir, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const hookSigOpacity = interpolate(frame, [0, 20, 75, 95], [0.16, 0.34, 0.24, 0.16], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const compassRot = frame * 0.06 + hookSigRot;
+  const bgRot = frame * variant.bgRotSpeed * variant.bgRotDir + hookSigRot;
   const vignetteRadius =
     emotion === "anxious" || emotion === "angry"
       ? 38 + Math.sin(frame * 0.55) * 2
@@ -276,15 +244,17 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
       ? 52
       : 44;
 
+  const bgCx = 540 + variant.bgCenterOffset.x;
+  const bgCy = 465 + variant.bgCenterOffset.y;
+
   return (
     <AbsoluteFill style={{ backgroundColor: HMK_THEME.bgColor, overflow: "hidden" }}>
       <AbsoluteFill
         style={{
-          transform: `translate(${panX + (HMK_MOTION.cameraMode === 'micro-drift' ? Math.sin(frame / 38) * 12 : 0)}px, ${panY + (HMK_MOTION.cameraMode === 'micro-drift' ? Math.cos(frame / 46) * 8 : 0)}px) scale(${zoom * (HMK_MOTION.cameraMode === 'micro-drift' ? 1.03 : 1)}) rotate(${tilt}deg)`,
+          transform: `translate(${panX + (HMK_MOTION.cameraMode === "micro-drift" ? Math.sin(frame / 38) * 12 : 0)}px, ${panY + (HMK_MOTION.cameraMode === "micro-drift" ? Math.cos(frame / 46) * 8 : 0)}px) scale(${zoom * (HMK_MOTION.cameraMode === "micro-drift" ? 1.03 : 1)}) rotate(${tilt}deg)`,
           transformOrigin: "50% 42%",
         }}
       >
-        {/* Depth-of-Field Background Stack with 0.58x Depth Parallax */}
         <AbsoluteFill
           style={{
             opacity: backdropBlur > 2 ? 0.72 : 1,
@@ -292,62 +262,108 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
             pointerEvents: "none",
           }}
         >
-          {/* Pure CSS Ambient Backdrop (replaces missing raster overlays) */}
           {showCompassBackdrop && (
             <AbsoluteFill
               style={{
-                background: `radial-gradient(circle 680px at 78% 18%, rgba(${hexToRgbString(HMK_THEME.glowColor)}, ${HMK_THEME.glowStrength / 100}) 0%, rgba(0, 0, 0, 0) 68%)`,
+                background: `radial-gradient(circle 680px at ${variant.glowAnchor.x} ${variant.glowAnchor.y}, rgba(${hexToRgbString(effectiveGlow)}, ${HMK_THEME.glowStrength / 100}) 0%, rgba(0, 0, 0, 0) 68%)`,
                 pointerEvents: "none",
               }}
             />
           )}
 
-          {/* Clean Procedural Compass Grid */}
+          {/* Per-episode randomized procedural editorial motif (4 distinct patterns) */}
           <svg
             width={1080}
             height={1920}
             viewBox="0 0 1080 1920"
             style={{ position: "absolute", inset: 0, opacity: HMK_THEME.compassShow ? HMK_THEME.compassOp / 100 : 0 }}
           >
-            <g transform={`translate(540, 465) rotate(${compassRot})`}>
-              <circle cx="0" cy="0" r="360" fill="none" stroke={HMK_THEME.compassColor} strokeWidth="2" />
-              <circle cx="0" cy="0" r="490" fill="none" stroke={HMK_THEME.compassColor} strokeWidth="1.2" strokeDasharray="10 18" opacity="0.65" />
-              <line x1="-540" y1="0" x2="540" y2="0" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
-              <line x1="0" y1="-540" x2="0" y2="540" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
-              {COMPASS_TICKS.map((deg) => (
-                <line
-                  key={deg}
-                  x1="0"
-                  y1={deg % 90 === 0 ? -382 : -370}
-                  x2="0"
-                  y2="-350"
-                  stroke={HMK_THEME.compassColor}
-                  strokeWidth={deg % 90 === 0 ? 2.2 : 1.1}
-                  opacity={deg % 90 === 0 ? 0.78 : 0.36}
-                  transform={`rotate(${deg})`}
-                />
-              ))}
-            </g>
+            {variant.bgMotif === "compass" && (
+              <g transform={`translate(${bgCx}, ${bgCy}) rotate(${bgRot})`}>
+                <circle cx="0" cy="0" r="360" fill="none" stroke={HMK_THEME.compassColor} strokeWidth="2" />
+                <circle cx="0" cy="0" r="490" fill="none" stroke={HMK_THEME.compassColor} strokeWidth="1.2" strokeDasharray="10 18" opacity="0.65" />
+                <line x1="-540" y1="0" x2="540" y2="0" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
+                <line x1="0" y1="-540" x2="0" y2="540" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
+                {COMPASS_TICKS.map((deg) => (
+                  <line
+                    key={deg}
+                    x1="0"
+                    y1={deg % 90 === 0 ? -382 : -370}
+                    x2="0"
+                    y2="-350"
+                    stroke={HMK_THEME.compassColor}
+                    strokeWidth={deg % 90 === 0 ? 2.2 : 1.1}
+                    opacity={deg % 90 === 0 ? 0.78 : 0.36}
+                    transform={`rotate(${deg})`}
+                  />
+                ))}
+              </g>
+            )}
+
+            {variant.bgMotif === "concentric" && (
+              <g transform={`translate(${bgCx}, ${bgCy + 80}) rotate(${bgRot * 0.6})`}>
+                {[180, 290, 410, 540, 680].map((r, idx) => (
+                  <circle
+                    key={r}
+                    cx="0"
+                    cy="0"
+                    r={r}
+                    fill="none"
+                    stroke={idx % 2 === 0 ? effectiveAccent : HMK_THEME.compassColor}
+                    strokeWidth={idx % 2 === 0 ? 1.8 : 1.0}
+                    strokeDasharray={idx % 2 === 0 ? "18 14" : "4 10"}
+                    opacity={0.75 - idx * 0.1}
+                  />
+                ))}
+              </g>
+            )}
+
+            {variant.bgMotif === "constellation" && (
+              <g transform={`translate(${bgCx}, ${bgCy + 60}) rotate(${bgRot * 0.45})`}>
+                {CONSTELLATION_NODES.map((n, i) => {
+                  const next = CONSTELLATION_NODES[(i + 1) % CONSTELLATION_NODES.length];
+                  const next2 = CONSTELLATION_NODES[(i + 3) % CONSTELLATION_NODES.length];
+                  return (
+                    <g key={n.id}>
+                      <line x1={n.x} y1={n.y} x2={next.x} y2={next.y} stroke={HMK_THEME.compassColor} strokeWidth="1" opacity="0.45" />
+                      <line x1={n.x} y1={n.y} x2={next2.x} y2={next2.y} stroke={effectiveAccent} strokeWidth="0.8" opacity="0.35" />
+                      <circle cx={n.x} cy={n.y} r={n.r} fill={i % 2 === 0 ? effectiveAccent : HMK_THEME.compassColor} opacity="0.8" />
+                    </g>
+                  );
+                })}
+              </g>
+            )}
+
+            {variant.bgMotif === "diagonal_grid" && (
+              <g transform={`rotate(${variant.bgRotDir * 24} 540 960)`} opacity="0.55">
+                {Array.from({ length: 14 }, (_, i) => {
+                  const offset = (i - 6) * 140 + ((frame * 0.25 * variant.bgRotDir) % 140);
+                  return (
+                    <g key={i}>
+                      <line x1={offset} y1="-400" x2={offset} y2="2400" stroke={HMK_THEME.compassColor} strokeWidth="1" opacity="0.42" />
+                      <line x1="-400" y1={offset + 380} x2="1600" y2={offset + 380} stroke={effectiveAccent} strokeWidth="0.8" opacity="0.28" />
+                    </g>
+                  );
+                })}
+              </g>
+            )}
           </svg>
         </AbsoluteFill>
 
-        {/* Ambient Environmental Wash (60%+ dark void preserved) */}
         <AbsoluteFill
           style={{
-            background: `radial-gradient(ellipse at 50% 25%, rgba(${hexToRgbString(HMK_THEME.glowColor)}, ${(HMK_THEME.glowStrength / 100) * 0.55}) 0%, ${HMK_THEME.bgColor} 78%)`,
+            background: `radial-gradient(ellipse at ${variant.glowAnchor.x} 25%, rgba(${hexToRgbString(effectiveGlow)}, ${(HMK_THEME.glowStrength / 100) * 0.55}) 0%, ${HMK_THEME.bgColor} 78%)`,
           }}
         />
 
-        {/* V2.6 Overhead Volumetric Cone with subtle 12% emotion tint */}
         <AbsoluteFill
           style={{
-            background: `conic-gradient(from 168deg at 50% -8%, rgba(${light.eventRgb}, 0.08) 0deg, rgba(226, 232, 240, 0.10) 10deg, rgba(226, 232, 240, 0.02) 26deg, transparent 48deg, transparent 312deg, rgba(226, 232, 240, 0.02) 334deg, rgba(${light.eventRgb}, 0.08) 360deg)`,
+            background: `conic-gradient(from ${variant.conicAngle}deg at 50% -8%, rgba(${light.eventRgb}, 0.08) 0deg, rgba(226, 232, 240, 0.10) 10deg, rgba(226, 232, 240, 0.02) 26deg, transparent 48deg, transparent 312deg, rgba(226, 232, 240, 0.02) 334deg, rgba(${light.eventRgb}, 0.08) 360deg)`,
             mixBlendMode: "screen",
             pointerEvents: "none",
           }}
         />
 
-        {/* V2.6 Environmental Heart Bloom & Stage Bounce */}
         <AbsoluteFill
           style={{
             background: `radial-gradient(circle at 50% 42%, rgba(${light.eventRgb}, ${
@@ -358,10 +374,8 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
           }}
         />
 
-        {/* Depth-Layered Typography / Props Behind Actor */}
         {backgroundLayer && <AbsoluteFill>{backgroundLayer}</AbsoluteFill>}
 
-        {/* V2.6 Floor Pool: Heart Light Reflection on Stage Floor */}
         <div
           style={{
             position: "absolute",
@@ -379,7 +393,6 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
           }}
         />
 
-        {/* Reactive Floor Ripple centered under x=540 */}
         <div
           style={{
             position: "absolute",
@@ -395,7 +408,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
                 : emotion === "depressed" || emotion === "numb"
                 ? `1.5px solid rgba(${light.eventRgb}, 0.38)`
                 : emotion === "clarity" || emotion === "explaining"
-                ? "2px solid rgba(251, 191, 36, 0.52)"
+                ? `2px solid ${effectiveGlow}`
                 : `1.2px solid rgba(245, 158, 11, ${0.22 + Math.max(0, pulse)})`,
             boxShadow:
               emotion === "anxious" || emotion === "angry"
@@ -403,12 +416,11 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
                 : emotion === "depressed"
                 ? "0 0 40px rgba(37, 99, 235, 0.28)"
                 : emotion === "clarity" || emotion === "explaining"
-                ? "0 0 60px rgba(251, 191, 36, 0.32)"
+                ? `0 0 60px rgba(${hexToRgbString(effectiveGlow)}, 0.32)`
                 : "0 0 28px rgba(245, 158, 11, 0.16)",
           }}
         />
 
-        {/* Optional Glassmorphic Corridor Walls */}
         {showGlassWalls && (
           <>
             <div
@@ -419,8 +431,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
                 left: 540 - wallGap - 220,
                 width: 220,
                 borderRadius: 28,
-                background:
-                  "linear-gradient(90deg, rgba(15,23,42,0.12) 0%, rgba(148,163,184,0.14) 100%)",
+                background: "linear-gradient(90deg, rgba(15,23,42,0.12) 0%, rgba(148,163,184,0.14) 100%)",
                 borderRight: `2px solid rgba(${light.eventRgb}, ${wallOpacity})`,
                 boxShadow: `12px 0 38px rgba(${light.eventRgb}, ${wallOpacity * 0.35})`,
                 opacity: wallOpacity,
@@ -434,8 +445,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
                 left: 540 + wallGap,
                 width: 220,
                 borderRadius: 28,
-                background:
-                  "linear-gradient(270deg, rgba(15,23,42,0.12) 0%, rgba(148,163,184,0.14) 100%)",
+                background: "linear-gradient(270deg, rgba(15,23,42,0.12) 0%, rgba(148,163,184,0.14) 100%)",
                 borderLeft: `2px solid rgba(${light.eventRgb}, ${wallOpacity})`,
                 boxShadow: `-12px 0 38px rgba(${light.eventRgb}, ${wallOpacity * 0.35})`,
                 opacity: wallOpacity,
@@ -444,15 +454,13 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
           </>
         )}
 
-        {/* Foreground Actor & Visual Props */}
         <AbsoluteFill>{children}</AbsoluteFill>
 
-        {/* V1 Luminous Depth Dust Particles */}
         <AbsoluteFill style={{ pointerEvents: "none" }}>
-          {PARTICLES.map((p) => {
+          {particles.map((p) => {
             const dir = emotion === "depressed" || emotion === "numb" ? 1 : -1;
             const py = (p.y + dir * frame * p.speedY + 1920) % 1920;
-            const px = p.x + noise2D(`hmk-px-${p.id}`, frame * 0.012, p.phase) * 28;
+            const px = p.x + noise2D(`hmk-px-${p.id}`, frame * 0.012, p.phase) * 32;
             const op = 0.24 + 0.24 * ((noise2D(`hmk-op-${p.id}`, frame * 0.018, p.phase) + 1) / 2);
             return (
               <div
@@ -470,12 +478,11 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
                       : emotion === "depressed" || emotion === "numb"
                       ? "#93C5FD"
                       : emotion === "clarity" || emotion === "explaining"
-                      ? "#FDE68A"
+                      ? effectiveGlow
                       : p.id % 3 === 0
-                      ? "#FDE68A"
+                      ? effectiveGlow
                       : "#CBD5E1",
                   opacity: Math.max(0.08, op),
-                  
                 }}
               />
             );
@@ -483,13 +490,12 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
         </AbsoluteFill>
       </AbsoluteFill>
 
-      {/* Subtle Editorial Corner Micro-Brackets */}
       <AbsoluteFill style={{ pointerEvents: "none", opacity: 0.22 + Math.max(0, pulse) * 0.25 }}>
         {[
-          { top: 148, left: 56, bt: 1.5, bl: 1.5 },
-          { top: 148, right: 56, bt: 1.5, br: 1.5 },
-          { bottom: 168, left: 56, bb: 1.5, bl: 1.5 },
-          { bottom: 168, right: 56, bb: 1.5, br: 1.5 },
+          { top: 148, left: variant.cornerBracketInset, bt: 1.5, bl: 1.5 },
+          { top: 148, right: variant.cornerBracketInset, bt: 1.5, br: 1.5 },
+          { bottom: 168, left: variant.cornerBracketInset, bb: 1.5, bl: 1.5 },
+          { bottom: 168, right: variant.cornerBracketInset, bb: 1.5, br: 1.5 },
         ].map((c, idx) => (
           <div
             key={idx}
@@ -499,18 +505,17 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
               bottom: c.bottom,
               left: c.left,
               right: c.right,
-              width: 24,
-              height: 24,
-              borderTop: c.bt ? `${c.bt}px solid ${HMK_THEME.cardAccent}` : undefined,
-              borderBottom: c.bb ? `${c.bb}px solid ${HMK_THEME.cardAccent}` : undefined,
-              borderLeft: c.bl ? `${c.bl}px solid ${HMK_THEME.cardAccent}` : undefined,
-              borderRight: c.br ? `${c.br}px solid ${HMK_THEME.cardAccent}` : undefined,
+              width: variant.cornerBracketSize,
+              height: variant.cornerBracketSize,
+              borderTop: c.bt ? `${c.bt}px solid ${effectiveAccent}` : undefined,
+              borderBottom: c.bb ? `${c.bb}px solid ${effectiveAccent}` : undefined,
+              borderLeft: c.bl ? `${c.bl}px solid ${effectiveAccent}` : undefined,
+              borderRight: c.br ? `${c.br}px solid ${effectiveAccent}` : undefined,
             }}
           />
         ))}
       </AbsoluteFill>
 
-      {/* Breathing Mood Vignette */}
       <AbsoluteFill
         style={{
           pointerEvents: "none",
