@@ -111,11 +111,10 @@ export const HMK_LOCKED_SCRIPT: {
       popup: {
         kind: "line",
         data: [
-          { label: "شروع (Cornelissen)", value: 39, suffix: "%" },
-          { label: "Driessen 2010 (1y)", value: 65, suffix: "%" },
-          { label: "10y Follow-up (n=155)", value: 88, suffix: "%" },
+          { label: "پیش از درمان (n=155)", value: 39, suffix: "%" },
+          { label: "پیگیری ۱۰ ساله", value: 88, suffix: "%" },
         ],
-        sourceLabel: "Cornelissen (2014) • Driessen (2010, n=1,365)",
+        sourceLabel: "Cornelissen (2014) • Driessen (2010: 23 مطالعه، 1,365 بیمار)",
       },
     },
     {
