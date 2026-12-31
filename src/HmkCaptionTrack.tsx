@@ -130,7 +130,7 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
           alignItems: 'center',
           rowGap: 10,
           columnGap: 16,
-          textShadow: '0 6px 24px rgba(0, 0, 0, 0.96)',
+          textShadow: HMK_THEME.isLightTheme ? '0 1px 2px rgba(15, 30, 58, 0.08)' : '0 6px 24px rgba(0, 0, 0, 0.96)',
         }}
       >
         {wordTimings.map((wt, idx) => {
@@ -149,39 +149,45 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
             ? HMK_THEME.cardAccent
             : isSpoken
             ? (HMK_THEME.isLightTheme ? '#0F1E3A' : '#F8FAFC')
-            : 'rgba(226, 232, 240, 0.48)';
+            : (HMK_THEME.isLightTheme ? 'rgba(15, 30, 58, 0.42)' : 'rgba(226, 232, 240, 0.48)');
           const glowAlpha = Math.min(0.95, (0.48 + voiceEnergy * 0.44) * weight);
 
           return (
             <span
               key={`${idx}-${wt.word}`}
               style={{
+                position: 'relative',
                 display: 'inline-block',
                 transform: `translateY(${liftY.toFixed(1)}px) scale(${scale.toFixed(3)})`,
                 transformOrigin: 'center bottom',
                 color,
                 willChange: 'transform, color',
                 textShadow: weight > 0.08
-                  ? `0 0 20px rgba(245, 185, 66, ${glowAlpha.toFixed(2)}), 0 6px 24px rgba(0, 0, 0, 0.96)`
-                  : '0 5px 18px rgba(0, 0, 0, 0.94)',
+                  ? (HMK_THEME.isLightTheme
+                    ? `0 0 14px rgba(217, 164, 65, ${(glowAlpha * 0.65).toFixed(2)}), 0 1px 2px rgba(15, 30, 58, 0.10)`
+                    : `0 0 20px rgba(245, 185, 66, ${glowAlpha.toFixed(2)}), 0 6px 24px rgba(0, 0, 0, 0.96)`)
+                  : (HMK_THEME.isLightTheme
+                    ? '0 1px 2px rgba(15, 30, 58, 0.06)'
+                    : '0 5px 18px rgba(0, 0, 0, 0.94)'),
               }}
             >
               {wt.word}
-              {weight > 0.12 && (
-                <span
-                  style={{
-                    display: 'block',
-                    height: 3,
-                    marginTop: 2,
-                    borderRadius: 99,
-                    background: HMK_THEME.cardAccent,
-                    transform: `scaleX(${Math.min(1, weight * 1.15).toFixed(3)})`,
-                    transformOrigin: 'center',
-                    opacity: Math.min(0.92, weight * 0.95),
-                    boxShadow: `0 0 10px rgba(245, 185, 66, ${(glowAlpha * 0.8).toFixed(2)})`,
-                  }}
-                />
-              )}
+              <span
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  bottom: -5,
+                  height: 3,
+                  borderRadius: 99,
+                  background: HMK_THEME.cardAccent,
+                  transform: `scaleX(${weight > 0.12 ? Math.min(1, weight * 1.15).toFixed(3) : '0'})`,
+                  transformOrigin: 'center',
+                  opacity: weight > 0.12 ? Math.min(0.92, weight * 0.95) : 0,
+                  boxShadow: `0 0 10px rgba(245, 185, 66, ${(glowAlpha * 0.65).toFixed(2)})`,
+                  pointerEvents: 'none',
+                }}
+              />
             </span>
           );
         })}
