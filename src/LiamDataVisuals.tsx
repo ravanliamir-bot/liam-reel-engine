@@ -152,6 +152,7 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
               fontSize: 108,
               fontWeight: 900,
               letterSpacing: "-0.02em",
+              fontVariantNumeric: "tabular-nums",
               color: accentHighlight,
               direction: "ltr",
               lineHeight: 1.0,
@@ -185,7 +186,7 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
               <div key={`${item.label}-${idx}`} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 21, fontWeight: 700 }}>
                   <span style={{ color: ink }}>{item.label}</span>
-                  <span style={{ color: item.highlight ? accentHighlight : muted, direction: "ltr" }}>
+                  <span style={{ color: item.highlight ? accentHighlight : muted, direction: "ltr", fontVariantNumeric: "tabular-nums" }}>
                     {formatAnimatedNumber(item.value * progress, item.value)}
                     {item.suffix ?? "%"}
                   </span>
@@ -217,7 +218,7 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
       {kind === "line" && data.length >= 2 && (() => {
         const w = 780;
         const h = 200;
-        const padX = 56;
+        const padX = 76;
         const padY = 34;
         const pts = data.map((d, i) => {
           const x = padX + (i / (data.length - 1)) * (w - padX * 2);
@@ -225,7 +226,7 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
           return { x, y, label: d.label, value: d.value, suffix: d.suffix ?? "" };
         });
         const poly = pts.map((p) => `${p.x},${p.y}`).join(" ");
-        const pathLen = 1200;
+        const pathLen = 1000;
         const dashOffset = pathLen * (1 - progress);
 
         return (
@@ -254,6 +255,7 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
                 strokeWidth={5.5}
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                pathLength={pathLen}
                 strokeDasharray={pathLen}
                 strokeDashoffset={dashOffset}
               />
@@ -270,7 +272,7 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
                     y={h - 4}
                     textAnchor="middle"
                     fill={muted}
-                    fontSize={19}
+                    fontSize={17}
                     fontWeight={700}
                   >
                     {p.label}
@@ -280,7 +282,7 @@ export const LiamDataVisuals: React.FC<LiamDataVisualProps> = ({
                     y={Math.max(20, p.y - 16)}
                     textAnchor="middle"
                     fill={i === pts.length - 1 ? accentHighlight : ink}
-                    fontSize={22}
+                    fontSize={19}
                     fontWeight={800}
                   >
                     {p.value}
