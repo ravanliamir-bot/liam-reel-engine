@@ -33,7 +33,7 @@ def main():
         sys.exit(2)
     audio_path = Path(sys.argv[1])
     min_sec = float(sys.argv[2]) if len(sys.argv) > 2 else 10.0
-    max_sec = float(sys.argv[3]) if len(sys.argv) > 3 else 75.0
+    max_sec = float(sys.argv[3]) if len(sys.argv) > 3 else 60.5
     if not audio_path.exists():
         print(json.dumps({"status": "FAIL", "reason": f"missing audio file: {audio_path}"}))
         sys.exit(1)
@@ -42,8 +42,8 @@ def main():
     errors = []
     if metrics["lufs"] is None or not (-16.0 <= metrics["lufs"] <= -12.0):
         errors.append(f"LUFS out of range (-16..-12): {metrics['lufs']}")
-    if metrics["peak_dbfs"] is None or metrics["peak_dbfs"] > -0.3:
-        errors.append(f"Peak too hot (> -0.3 dBFS): {metrics['peak_dbfs']}")
+    if metrics["peak_dbfs"] is None or metrics["peak_dbfs"] > -1.0:
+        errors.append(f"Peak too hot (> -1.0 dBFS): {metrics['peak_dbfs']}")
     if not (min_sec <= metrics["duration_sec"] <= max_sec):
         errors.append(f"Duration out of bounds ({min_sec}..{max_sec}s): {metrics['duration_sec']}s")
 
