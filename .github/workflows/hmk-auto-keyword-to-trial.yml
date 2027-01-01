@@ -95,9 +95,18 @@ jobs:
 
       - name: Install system deps (ffmpeg + Chromium libs)
         if: steps.meta.outputs.skip != 'true'
+        timeout-minutes: 5
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 ||           sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+          export DEBIAN_FRONTEND=noninteractive
+          APT_OPTS="-o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=3 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
+          for i in 1 2; do
+            if sudo apt-get $APT_OPTS update -qq && (sudo apt-get $APT_OPTS install -y -qq --no-install-recommends ffmpeg libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || sudo apt-get $APT_OPTS install -y -qq --no-install-recommends ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2); then
+              break
+            fi
+            echo "apt-get retry $i failed, waiting 5s..."
+            sleep 5
+          done
+          command -v ffmpeg >/dev/null 2>&1 || { echo "::error::ffmpeg installation failed"; exit 1; }
 
       - name: Generate stable native Fenrir clean voice (locked style prompt, NO RVC)
         if: steps.meta.outputs.skip != 'true'
